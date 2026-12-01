@@ -88,4 +88,11 @@
 >* Автори: [evgenii](https://forum.online/u/0x89Da037fE8532ffc5bDD09986D8886ACe2005e29), [Меркадер Рамон](https://forum.online/u/0x7588D9666774D040bDa8df5b105F5AcCd4C0f624), [Іван Підгурський](https://forum.online/u/0xE3Fc66C07793CdF4965DC5834Db6B29A93472058)<br>
 >* До голосування: [Forum.Online](https://forum.online/feed/post/post_1795093591515_5qhhhc)
 ></details>
+><details><summary><a href="./261201/README.md">№261201</a> Про систему розподіленого державного управління</summary>
+>
+>>Пропонує розділити державну владу на взаємоконтрольовані контури: законодавчий, виконавчий, судовий, контрольний, стратегічний і громадянський.<br>
+>>Передбачає підзвітність посадовців, обмеження корупційних потоків, допоміжне застосування ІІ у правосудді та довгострокове стратегічне планування.<br>
+>* Автор: [Dunkan](https://forum.online/u/0xdfdce36f209342596331a19f8f31d5926902033a)<br>
+>* До голосування: [Forum.Online](https://forum.online/feed/post/post_1796112167693_7ul71v)
+></details>
 </details>
