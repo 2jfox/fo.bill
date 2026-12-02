@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Экзамен на политика: Три уровня</title>
+<meta name="description" content="Политический симулятор принятия решений: лёгкий, средний и хардкорный уровень для профессионалов." />
+<meta property="og:title" content="Экзамен на политика: Три уровня" />
+<meta property="og:description" content="Политический симулятор принятия решений: лёгкий, средний и хардкорный уровень для профессионалов." />
+<style>
+:root { --bg: #0a0a0f; --card: #14141f; --acc: #e94560; --dim: #8a8aa3; --ok: #3ddc84; --bad: #ff5c5c; --warn: #ffb347; --text: #f0f0f5; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
+.wrap { max-width: 700px; width: 100%; padding: 16px; }
+.card { background: var(--card); border-radius: 16px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid #252535; }
+h1 { font-size: 24px; margin: 0 0 8px; color: var(--acc); text-transform: uppercase; letter-spacing: 1px; }
+.sub { font-size: 13px; color: var(--dim); margin-bottom: 18px; font-weight: 500; }
+.mode-list { display: grid; gap: 10px; margin: 18px 0 8px; }
+.mode-card { background: #0d0d17; border: 1px solid #2a2a3d; border-radius: 12px; padding: 14px 16px; cursor: pointer; transition: all 0.2s; text-align: left; }
+.mode-card:hover { border-color: var(--acc); background: #121220; }
+.mode-card.sel { border-color: var(--acc); background: #1a1522; box-shadow: 0 0 14px rgba(233, 69, 96, 0.22); }
+.mode-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.mode-name { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+.mode-tag { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+.tag-easy { background: rgba(61,220,132,0.14); color: var(--ok); }
+.tag-med { background: rgba(255,179,71,0.16); color: var(--warn); }
+.tag-hard { background: rgba(233,69,96,0.18); color: var(--acc); }
+.mode-desc { font-size: 13px; color: #b8b8cc; line-height: 1.45; }
+.mode-stats { font-size: 11px; color: var(--dim); margin-top: 8px; font-weight: 600; }
+.bars { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; }
+.bar { background: #0a0a12; border-radius: 8px; padding: 10px 12px; border: 1px solid #1c1c2a; }
+.bar-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--dim); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+.track { height: 6px; background: #2a2a3d; border-radius: 3px; overflow: hidden; }
+.fill { height: 100%; width: 50%; background: var(--acc); transition: width 0.4s ease, background-color 0.4s ease; }
+.meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--dim); margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #252535; font-weight: 600; }
+.lvl-badge { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; padding: 3px 8px; border-radius: 6px; background: #1d1d2d; color: var(--text); }
+.block { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--acc); font-weight: 800; margin-bottom: 8px; }
+.sit { font-size: 17px; line-height: 1.5; margin-bottom: 16px; font-weight: 600; }
+.sit-hint { color: var(--dim); font-size: 13px; font-style: italic; margin-top: 8px; font-weight: 400; }
+.img-container { width: 100%; height: 185px; border-radius: 10px; overflow: hidden; margin-bottom: 16px; background: #0a0a12; border: 1px solid #252535; display: flex; align-items: center; justify-content: center; }
+.img-container img { width: 100%; height: 100%; object-fit: cover; opacity: 0.9; }
+label { display: block; background: #0d0d17; border: 1px solid #2a2a3d; padding: 14px; border-radius: 10px; margin-bottom: 10px; cursor: pointer; font-size: 14px; line-height: 1.4; transition: all 0.2s; }
+label:hover { border-color: var(--acc); background: #121220; }
+label input { margin-right: 12px; accent-color: var(--acc); transform: scale(1.2); }
+label.sel { border-color: var(--acc); background: #1a1522; box-shadow: 0 0 10px rgba(233, 69, 96, 0.2); }
+.err-msg { color: var(--bad); font-size: 13px; font-weight: 600; margin: 6px 0 2px; min-height: 18px; }
+button { background: var(--acc); color: #fff; border: none; padding: 15px; width: 100%; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 10px; transition: transform 0.1s; text-transform: uppercase; letter-spacing: 1px; }
+button:active { transform: scale(0.98); }
+.hide { display: none; }
+.res-score { font-size: 48px; font-weight: 800; text-align: center; color: var(--acc); margin: 10px 0 4px; text-shadow: 0 0 20px rgba(233,69,96,0.5); }
+.res-title { text-align: center; font-size: 20px; font-weight: 800; margin-bottom: 10px; text-transform: uppercase; }
+.res-desc { text-align: center; font-size: 14px; color: var(--dim); line-height: 1.6; margin-bottom: 24px; }
+.axis { margin-bottom: 12px; font-size: 12px; }
+.axis .row { display: flex; justify-content: space-between; margin-bottom: 6px; font-weight: 600; }
+.rev { background: #0d0d17; border-radius: 8px; padding: 14px; margin-bottom: 12px; border-left: 3px solid var(--dim); font-size: 13px; line-height: 1.5; }
+.rev.bad { border-left-color: var(--bad); }
+.rev.good { border-left-color: var(--ok); }
+.rev .q { color: var(--dim); font-size: 11px; margin-bottom: 6px; font-weight: 700; text-transform: uppercase; }
+.rev .why { color: #c0c0d0; margin-top: 6px; font-style: italic; }
+.gameover { color: var(--bad); font-size: 22px; font-weight: 800; text-align: center; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card">
+<div id="start">
+<h1>🏛 Экзамен на политика</h1>
+<div class="sub">3 уровня сложности · 4 компетенции · Точки невозврата</div>
+<p style="font-size:14px;line-height:1.6;color:#d0d0e0;margin-bottom:10px;">Вы — глава государства в разгар системного кризиса. Экзаменационная комиссия не ставит оценки по ходу дела — она просто записывает последствия каждого вашего шага. <b>Если любая из 4 шкал упадёт ниже порога краха — страна рухнет или вас отстранят от власти.</b></p>
+<div class="mode-list" id="modeList">
+  <div class="mode-card sel" data-mode="easy">
+    <div class="mode-top"><span class="mode-name">1. Лёгкий · Базовый курс</span><span class="mode-tag tag-easy">Стандарт</span></div>
+    <div class="mode-desc">Классические дилеммы управления: тарифы, кадры, законы, военная логистика и рейтинги.</div>
+    <div class="mode-stats">23 вопроса · Старт 50% · Бюджет 100 млрд · Крах &lt; 15%</div>
+  </div>
+  <div class="mode-card" data-mode="medium">
+    <div class="mode-top"><span class="mode-name">2. Средний · Кризис-менеджмент</span><span class="mode-tag tag-med">Усложнённый</span></div>
+    <div class="mode-desc">Жёсткие компромиссы без идеальных решений: блэкауты, коалиционный шантаж, дефицит пенсий и блокада экспорта.</div>
+    <div class="mode-stats">18 вопросов · Старт 45% · Бюджет 85 млрд · Крах &lt; 18%</div>
+  </div>
+  <div class="mode-card" data-mode="hard">
+    <div class="mode-top"><span class="mode-name">3. Сложный · Для профессионалов</span><span class="mode-tag tag-hard">Хардкор</span></div>
+    <div class="mode-desc">4 неочевидных варианта ответа, системные ловушки и высокая цена ошибок: дефолт, АЭС под обстрелом, бунт элит и конституционный клинч.</div>
+    <div class="mode-stats">18 вопросов · Старт 42% · Бюджет 70 млрд · Крах &lt; 20%</div>
+  </div>
+</div>
+<button id="btnStart">Начать экзамен</button>
+</div>
+
+<div id="game" class="hide">
+<div class="bars" id="bars"></div>
+<div class="meta">
+  <span><span class="lvl-badge" id="lvlBadge">Лёгкий</span> <span id="prog">Вопрос 1 / 23</span></span>
+  <span id="res">💰 <b id="budget">100</b> млрд</span>
+</div>
+<div class="block" id="blockName"></div>
+<div id="imgBox" class="img-container hide"><img id="qImage" src="" alt=""></div>
+<div class="sit" id="sit"></div>
+<div id="opts"></div>
+<div class="err-msg" id="errMsg"></div>
+<button id="btnSubmit">Ответить</button>
+</div>
+
+<div id="end" class="hide">
+<div class="res-score" id="finalScore">0</div>
+<div class="res-title" id="finalTitle"></div>
+<div class="res-desc" id="finalDesc"></div>
+<div id="axes"></div>
+<h3 style="font-size:14px;margin:24px 0 12px; color:var(--dim); text-transform:uppercase; letter-spacing:1px;">Разбор ваших решений:</h3>
+<div id="review"></div>
+<button id="btnRestart">Выбрать уровень и пройти заново</button>
+</div>
+</div></div>
+
+<script>
+const S = { eco: 50, sec: 50, trust: 50, law: 50 };
+let budget = 100, idx = 0, currentMode = 'easy';
+const log = [];
+const AX = [
+  { k: 'eco', n: 'Экономика', c: '#3ddc84' },
+  { k: 'sec', n: 'Безопасность', c: '#4d9dff' },
+  { k: 'trust', n: 'Доверие', c: '#e94560' },
+  { k: 'law', n: 'Право', c: '#ffb347' }
+];
+
+// ВСТРОЕННЫЕ КАРТИНКИ (Base64 SVG) - работают без интернета и при блокировке внешних ссылок
+const IMG = {
+  energy: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2ODAgMjIwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzA5MGIxNiIvPjxzdG9wIG9mZnNldD0iNjUlIiBzdG9wLWNvbG9yPSIjMTgxMjI0Ii8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMmExMTFkIi8+PC9saW5lYXJHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9Imdsb3ciIGN4PSI1MCUiIGN5PSI2MiUiIHI9IjQ4JSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZmYjM0NyIgc3RvcC1vcGFjaXR5PSIwLjQ1Ii8+PHN0b3Agb2Zmc2V0PSI1MCUiIHN0b3AtY29sb3I9IiNlOTQ1NjAiIHN0b3Atb3BhY2l0eT0iMC4xOCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzA5MGIxNiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY4MCIgaGVpZ2h0PSIyMjAiIGZpbGw9InVybCgjYmcpIi8+PHJlY3Qgd2lkdGg9IjY4MCIgaGVpZ2h0PSIyMjAiIGZpbGw9InVybCgjZ2xvdykiLz48ZyBzdHJva2U9IiMyYTJhNDAiIHN0cm9rZS13aWR0aD0iMSIgb3BhY2l0eT0iMC4zNSI+PGxpbmUgeDE9IjAiIHkxPSI0MCIgeDI9IjY4MCIgeTI9IjQwIi8+PGxpbmUgeDE9IjAiIHkxPSI4MCIgeDI9IjY4MCIgeTI9IjgwIi8+PGxpbmUgeDE9IjAiIHkxPSIxMjAiIHgyPSI2ODAiIHkyPSIxMjAiLz48bGluZSB4MT0iMCIgeTE9IjE2MCIgeDI9IjY4MCIgeTI9IjE2MCIvPjwvZz48cGF0aCBkPSJNMCAxOTAgTDU1IDE5MCBMNjUgMTQ1IEwxMDUgMTQ1IEwxMTUgMTkwIEwxNjUgMTkwIEwxNzUgMTEwIEwyMjUgMTEwIEwyMzUgMTkwIEw2ODAgMTkwIEw2ODAgMjIwIEwwIDIyMCBaIiBmaWxsPSIjMGQwZDE3Ii8+PHBhdGggZD0iTTE4MCAxMTAgQzE4OCA3OCAxNzggNDggMTk1IDI0IEMyMTIgNDUgMjA1IDc4IDIyMCAxMTAgWiIgZmlsbD0iI2ZmYjM0NyIgb3BhY2l0eT0iMC4xNCIvPjxwYXRoIGQ9Ik03MiAxNDUgQzgwIDExOCA3MiA5MiA4NiA3MiBDOTggOTIgOTIgMTE4IDEwMCAxNDUgWiIgZmlsbD0iI2U5NDU2MCIgb3BhY2l0eT0iMC4xOCIvPjxnIHN0cm9rZT0iIzRhNGU2OSIgc3Ryb2tlLXdpZHRoPSIyLjUiIGZpbGw9Im5vbmUiPjxwYXRoIGQ9Ik0zNTAgMTkwIEwzNzIgNDUgTDM5NCAxOTAgTTM1OCAxNDAgTDM4NiAxNDAgTTM2MyAxMDUgTDM4MSAxMDUgTTM0MiA4MiBMNDAyIDgyIE0zNTAgNTggTDM5NCA1OCIvPjxwYXRoIGQ9Ik01MjUgMTkwIEw1NDMgNjggTDU2MSAxOTAgTTUzMSAxNDYgTDU1NSAxNDYgTTUzNiAxMTIgTDU1MCAxMTIgTTUyMCA5NCBMNTY2IDk0Ii8+PHBhdGggZD0iTTAgNzggUTE3NSAxMTIgMzQyIDgyIFE0MzUgMTA4IDUyMCA5NCBRNjA1IDExMiA2ODAgODYiIHN0cm9rZT0iIzhhOGFhMyIgc3Ryb2tlLXdpZHRoPSIxLjIiIG9wYWNpdHk9IjAuNiIvPjxwYXRoIGQ9Ik0wIDYwIFExODAgOTAgMzUwIDU4IFE0NDAgODUgNTI1IDc0IFE2MDUgOTQgNjgwIDcwIiBzdHJva2U9IiM4YThhYTMiIHN0cm9rZS13aWR0aD0iMS4yIiBvcGFjaXR5PSIwLjQ1Ii8+PC9nPjxwb2x5Z29uIHBvaW50cz0iMzM4LDcwIDMxOCwxMTIgMzM2LDExMiAzMjQsMTU0IDM2MCwxMDQgMzQwLDEwNCIgZmlsbD0iI2ZmYjM0NyIgb3BhY2l0eT0iMC45MiIvPjxjaXJjbGUgY3g9IjM0MCIgY3k9IjExMCIgcj0iMzYiIGZpbGw9IiNmZmIzNDciIG9wYWNpdHk9IjAuMTIiLz48dGV4dCB4PSIyNCIgeT0iMzQiIGZpbGw9IiNmZmIzNDciIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI3MDAiIGxldHRlci1zcGFjaW5nPSIyIiBvcGFjaXR5PSIwLjg1Ij5HUklEIFNUQVRVUyAvLyAtNDAlIENBUEFDSVRZPC90ZXh0Pjwvc3ZnPg==',
+  nuclear: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2ODAgMjIwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzA3MGExMCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzE5MTYxNCIvPjwvbGluZWFyR3JhZGllbnQ+PHJhZGlhbEdyYWRpZW50IGlkPSJyYWQiIGN4PSI1MCUiIGN5PSI1NSUiIHI9IjQ2JSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZmYjM0NyIgc3RvcC1vcGFjaXR5PSIwLjM4Ii8+PHN0b3Agb2Zmc2V0PSI2MCUiIHN0b3AtY29sb3I9IiNlOTQ1NjAiIHN0b3Atb3BhY2l0eT0iMC4xNCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzA3MGExMCIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY4MCIgaGVpZ2h0PSIyMjAiIGZpbGw9InVybCgjYmcpIi8+PHJlY3Qgd2lkdGg9IjY4MCIgaGVpZ2h0PSIyMjAiIGZpbGw9InVybCgjcmFkKSIvPjxwYXRoIGQ9Ik0xMjAgMTk1IEwxNDUgNzggTDIxNSA3OCBMMjQwIDE5NSBaIE0yNzAgMTk1IEwyOTUgNjYgTDM2NSA2NiBMMzkwIDE5NSBaIiBmaWxsPSIjMTMxNjIyIiBzdHJva2U9IiMyZjM1NDgiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0xNTUgNzggQzE2NSA0MCAxNTUgMTggMTgwIDYgQzIwNSAxOCAxOTUgNDAgMjA1IDc4IFoiIGZpbGw9IiNmZmIzNDciIG9wYWNpdHk9IjAuMTIiLz48cGF0aCBkPSJNMzA1IDY2IEMzMTUgMzAgMzA1IDEyIDMzMCA0IEMzNTUgMTIgMzQ1IDMwIDM1NSA2NiBaIiBmaWxsPSIjZmZiMzQ3IiBvcGFjaXR5PSIwLjE2Ii8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTE1LDEwOCkiIGZpbGw9IiNmZmIzNDciIG9wYWNpdHk9IjAuODgiPjxjaXJjbGUgY3g9IjAiIGN5PSIwIiByPSI4Ii8+PHBhdGggZD0iTS0xMiwtNCBMLTM4LC0xOCBBNDIsNDIgMCAwIDEgLTEyLC00MCBMLTQsLTEyIFoiLz48cGF0aCBkPSJNMTIsLTQgTDM4LC0xOCBBNDIsNDIgMCAwIDAgMTIsLTQwIEw0LC0xMiBaIi8+PHBhdGggZD0iTS0xMCwxMCBMLTI0LDM2IEE0Miw0MiAwIDAgMCAyNCwzNiBMMTAsMTAgWiIvPjwvZz48cmVjdCB4PSIwIiB5PSIxOTUiIHdpZHRoPSI2ODAiIGhlaWdodD0iMjUiIGZpbGw9IiMwOTBhMTAiLz48dGV4dCB4PSIyNCIgeT0iMzIiIGZpbGw9IiNmZmIzNDciIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI3MDAiIGxldHRlci1zcGFjaW5nPSIyIiBvcGFjaXR5PSIwLjkiPlJFQUNUT1IgQ09OVEFJTk1FTlQgLy8gUkFESUFUSU9OIFdBVENIPC90ZXh0Pjwvc3ZnPg==',
+  war: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2ODAgMjIwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzA4MGMxNCIvPjxzdG9wIG9mZnNldD0iNjAlIiBzdG9wLWNvbG9yPSIjMTMxOTI2Ii8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMjgxMTE4Ii8+PC9saW5lYXJHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9InJhZCIgY3g9IjcyJSIgY3k9IjQ4JSIgcj0iNDIlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjNGQ5ZGZmIiBzdG9wLW9wYWNpdHk9IjAuMjgiLz48c3RvcCBvZmZzZXQ9IjYwJSIgc3RvcC1jb2xvcj0iI2U5NDU2MCIgc3RvcC1vcGFjaXR5PSIwLjEyIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMDgwYzE0IiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjgwIiBoZWlnaHQ9IjIyMCIgZmlsbD0idXJsKCNiZykiLz48cmVjdCB3aWR0aD0iNjgwIiBoZWlnaHQ9IjIyMCIgZmlsbD0idXJsKCNyYWQpIi8+PGcgc3Ryb2tlPSIjNGQ5ZGZmIiBmaWxsPSJub25lIiBvcGFjaXR5PSIwLjIyIj48Y2lyY2xlIGN4PSI0OTAiIGN5PSIxMDgiIHI9IjMyIi8+PGNpcmNsZSBjeD0iNDkwIiBjeT0iMTA4IiByPSI2NCIvPjxjaXJjbGUgY3g9IjQ5MCIgY3k9IjEwOCIgcj0iOTYiLz48bGluZSB4MT0iMzgwIiB5MT0iMTA4IiB4Mj0iNjAwIiB5Mj0iMTA4Ii8+PGxpbmUgeDE9IjQ5MCIgeTE9IjQiIHgyPSI0OTAiIHkyPSIyMTIiLz48L2c+PHBhdGggZD0iTTQ5MCAxMDggTDU2MCA0MCBBOTYgOTYgMCAwIDEgNTg2IDEwOCBaIiBmaWxsPSIjNGQ5ZGZmIiBvcGFjaXR5PSIwLjE0Ii8+PGNpcmNsZSBjeD0iNTM2IiBjeT0iNzYiIHI9IjQiIGZpbGw9IiNlOTQ1NjAiLz48Y2lyY2xlIGN4PSI1MzYiIGN5PSI3NiIgcj0iMTAiIHN0cm9rZT0iI2U5NDU2MCIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iMC42Ii8+PGNpcmNsZSBjeD0iNDQ4IiBjeT0iMTM4IiByPSIzLjUiIGZpbGw9IiNmZmIzNDciLz48cGF0aCBkPSJNMCAxNzYgTDkwIDE2MiBMMTgwIDE3NCBMMjc1IDE1NCBMMzkwIDE3OCBMNTIwIDE2NCBMNjgwIDE4MCBMNjgwIDIyMCBMMCAyMjAgWiIgZmlsbD0iIzBiMGUxNyIvPjxnIGZpbGw9IiMxOTIxMzIiIHN0cm9rZT0iIzRkOWRmZiIgc3Ryb2tlLW9wYWNpdHk9IjAuMzUiIHN0cm9rZS13aWR0aD0iMS41Ij48cmVjdCB4PSIxMTUiIHk9IjE1MiIgd2lkdGg9IjEyOCIgaGVpZ2h0PSIyNiIgcng9IjEwIi8+PHBhdGggZD0iTTE0NSAxNTIgTDE2MiAxMzIgTDIxMiAxMzIgTDIyNiAxNTIgWiIvPjxsaW5lIHgxPSIyMTIiIHkxPSIxNDAiIHgyPSIzMTAiIHkyPSIxMzIiIHN0cm9rZT0iIzhhOGFhMyIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L2c+PHRleHQgeD0iMjQiIHk9IjM0IiBmaWxsPSIjNGQ5ZGZmIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iMiIgb3BhY2l0eT0iMC44NSI+REVGRU5TRSBTRUNUT1IgLy8gQUxFUlQgTEVWRUwgSElHSDwvdGV4dD48L3N2Zz4=',
+  cyber: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2ODAgMjIwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzA1MGIxMiIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzE0MGIxOCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2ODAiIGhlaWdodD0iMjIwIiBmaWxsPSJ1cmwoI2JnKSIvPjxnIHN0cm9rZT0iIzRkOWRmZiIgc3Ryb2tlLXdpZHRoPSIxIiBvcGFjaXR5PSIwLjIiPjxsaW5lIHgxPSIwIiB5MT0iNTUiIHgyPSI2ODAiIHkyPSI1NSIvPjxsaW5lIHgxPSIwIiB5MT0iMTEwIiB4Mj0iNjgwIiB5Mj0iMTEwIi8+PGxpbmUgeDE9IjAiIHkxPSIxNjUiIHgyPSI2ODAiIHkyPSIxNjUiLz48bGluZSB4MT0iMTQwIiB5MT0iMCIgeDI9IjE0MCIgeTI9IjIyMCIvPjxsaW5lIHgxPSIzNDAiIHkxPSIwIiB4Mj0iMzQwIiB5Mj0iMjIwIi8+PGxpbmUgeDE9IjU0MCIgeTE9IjAiIHgyPSI1NDAiIHkyPSIyMjAiLz48L2c+PGcgc3Ryb2tlPSIjZTk0NTYwIiBzdHJva2Utd2lkdGg9IjEuOCIgb3BhY2l0eT0iMC42NSIgZmlsbD0ibm9uZSI+PHBvbHlsaW5lIHBvaW50cz0iOTAsMTQ1IDE5MCw4MiAzMTAsMTI2IDQyMCw2NCA1NjAsMTE4Ii8+PGNpcmNsZSBjeD0iOTAiIGN5PSIxNDUiIHI9IjUiIGZpbGw9IiM0ZDlkZmYiLz48Y2lyY2xlIGN4PSIxOTAiIGN5PSI4MiIgcj0iNSIgZmlsbD0iI2U5NDU2MCIvPjxjaXJjbGUgY3g9IjMxMCIgY3k9IjEyNiIgcj0iNSIgZmlsbD0iIzRkOWRmZiIvPjxjaXJjbGUgY3g9IjQyMCIgY3k9IjY0IiByPSI2IiBmaWxsPSIjZTk0NTYwIi8+PGNpcmNsZSBjeD0iNTYwIiBjeT0iMTE4IiByPSI1IiBmaWxsPSIjNGQ5ZGZmIi8+PC9nPjxyZWN0IHg9IjI0OCIgeT0iODgiIHdpZHRoPSIxODQiIGhlaWdodD0iNTQiIHJ4PSI2IiBmaWxsPSIjMGQwZDE3IiBzdHJva2U9IiNlOTQ1NjAiIHN0cm9rZS13aWR0aD0iMiIvPjx0ZXh0IHg9IjM0MCIgeT0iMTIwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZTk0NTYwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iODAwIiBsZXR0ZXItc3BhY2luZz0iMiI+U1lTVEVNIEJSRUFDSDwvdGV4dD48dGV4dCB4PSIyNCIgeT0iMzIiIGZpbGw9IiM0ZDlkZmYiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI3MDAiIGxldHRlci1zcGFjaW5nPSIyIiBvcGFjaXR5PSIwLjg4Ij5DWUJFUiBDT01NQU5EIC8vIEZJUkVXQUxMIEZBSUxVUkU8L3RleHQ+PC9zdmc+',
+  flood: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2ODAgMjIwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzA3MGQxNiIvPjxzdG9wIG9mZnNldD0iNjUlIiBzdG9wLWNvbG9yPSIjMTAyMDMzIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMDkxNTI0Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY4MCIgaGVpZ2h0PSIyMjAiIGZpbGw9InVybCgjYmcpIi8+PHBhdGggZD0iTTAgMTQ4IFE2MCAxMzIgMTIwIDE0OCBUMjQwIDE0OCBUMzYwIDE0OCBUNDgwIDE0OCBUNjAwIDE0OCBUNjgwIDE0OCBMNjgwIDIyMCBMMCAyMjAgWiIgZmlsbD0iIzE3Mzg1OSIgb3BhY2l0eT0iMC43NSIvPjxwYXRoIGQ9Ik0wIDE3MCBRNzAgMTU0IDE0MCAxNzAgVDI4MCAxNzAgVDQyMCAxNzAgVDU2MCAxNzAgVDY4MCAxNzAgTDY4MCAyMjAgTDAgMjIwIFoiIGZpbGw9IiMwZTI0M2IiLz48ZyBmaWxsPSIjMWMyMzMzIiBzdHJva2U9IiM0ZDlkZmYiIHN0cm9rZS1vcGFjaXR5PSIwLjQiIHN0cm9rZS13aWR0aD0iMS41Ij48cGF0aCBkPSJNNzAgMTU2IEwxMDUgMTI2IEwxNjAgMTI2IEwxNjAgMTU2IFoiLz48cmVjdCB4PSIxMTUiIHk9IjEzNiIgd2lkdGg9IjIyIiBoZWlnaHQ9IjE0IiBmaWxsPSIjZmZiMzQ3IiBvcGFjaXR5PSIwLjc1Ii8+PC9nPjxnIHN0cm9rZT0iIzhhOGFhMyIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSIjMTgyMjM2Ij48ZWxsaXBzZSBjeD0iNDMwIiBjeT0iNzIiIHJ4PSIzNCIgcnk9IjEyIi8+PGxpbmUgeDE9IjM5NiIgeTE9IjcyIiB4Mj0iMzUyIiB5Mj0iNzAiLz48bGluZSB4MT0iNDMwIiB5MT0iNjAiIHgyPSI0MzAiIHkyPSI0OCIvPjxsaW5lIHgxPSIzODIiIHkxPSI0OCIgeDI9IjQ3OCIgeTI9IjQ4IiBzdHJva2U9IiM0ZDlkZmYiIHN0cm9rZS13aWR0aD0iMi41Ii8+PGxpbmUgeDE9IjQzMCIgeTE9Ijg0IiB4Mj0iNDMwIiB5Mj0iMTM2IiBzdHJva2U9IiNmZmIzNDciIHN0cm9rZS1kYXNoYXJyYXk9IjQgMyIvPjwvZz48dGV4dCB4PSIyNCIgeT0iMzIiIGZpbGw9IiM0ZDlkZmYiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI3MDAiIGxldHRlci1zcGFjaW5nPSIyIiBvcGFjaXR5PSIwLjg4Ij5FTUVSR0VOQ1kgUkVTUE9OU0UgLy8gRVZBQ1VBVElPTiBaT05FPC90ZXh0Pjwvc3ZnPg==',
+  corruption: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2ODAgMjIwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzBkMGExMiIvPjxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjMWIxMjIwIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMjYxMzFjIi8+PC9saW5lYXJHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9InNwb3QiIGN4PSI1MCUiIGN5PSI1MCUiIHI9IjQ1JSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2U5NDU2MCIgc3RvcC1vcGFjaXR5PSIwLjI0Ii8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMGQwYTEyIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjgwIiBoZWlnaHQ9IjIyMCIgZmlsbD0idXJsKCNiZykiLz48cmVjdCB3aWR0aD0iNjgwIiBoZWlnaHQ9IjIyMCIgZmlsbD0idXJsKCNzcG90KSIvPjxnIG9wYWNpdHk9IjAuMTYiIGZpbGw9IiM4YThhYTMiPjxyZWN0IHg9IjQwIiB5PSIzOCIgd2lkdGg9IjE3MCIgaGVpZ2h0PSIxMiIgcng9IjIiLz48cmVjdCB4PSI0MCIgeT0iNjAiIHdpZHRoPSIxMzAiIGhlaWdodD0iMTAiIHJ4PSIyIi8+PHJlY3QgeD0iNDAiIHk9IjgwIiB3aWR0aD0iMTUwIiBoZWlnaHQ9IjEwIiByeD0iMiIvPjxyZWN0IHg9IjQwIiB5PSIxMDAiIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAiIHJ4PSIyIi8+PC9nPjxyZWN0IHg9Ijc1IiB5PSI1NiIgd2lkdGg9IjkwIiBoZWlnaHQ9IjE2IiBmaWxsPSIjMGEwYTBmIiBzdHJva2U9IiNlOTQ1NjAiIHN0cm9rZS13aWR0aD0iMSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIzMCw1MikiPjxyZWN0IHg9IjAiIHk9IjI4IiB3aWR0aD0iMjIwIiBoZWlnaHQ9IjEwNiIgcng9IjEwIiBmaWxsPSIjMTQxNDFmIiBzdHJva2U9IiM0NDM4NTAiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0wIDM4IEwxMTAgOTIgTDIyMCAzOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNDQzODUwIiBzdHJva2Utd2lkdGg9IjIiLz48cmVjdCB4PSIzOCIgeT0iLTQiIHdpZHRoPSIxNDQiIGhlaWdodD0iNTgiIHJ4PSI0IiBmaWxsPSIjMWUzZDJmIiBzdHJva2U9IiMzZGRjODQiIHN0cm9rZS13aWR0aD0iMS44Ii8+PGNpcmNsZSBjeD0iMTEwIiBjeT0iMjUiIHI9IjE0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzZGRjODQiIHN0cm9rZS13aWR0aD0iMS44Ii8+PHRleHQgeD0iMTEwIiB5PSIzMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzNkZGM4NCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI4MDAiPiQ8L3RleHQ+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ2NSw3OCkgcm90YXRlKC0xNCkiPjxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIxNDUiIGhlaWdodD0iNDAiIHJ4PSI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNlOTQ1NjAiIHN0cm9rZS13aWR0aD0iMyIgb3BhY2l0eT0iMC44OCIvPjx0ZXh0IHg9IjcyIiB5PSIyNiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2U5NDU2MCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjgwMCIgbGV0dGVyLXNwYWNpbmc9IjIiIG9wYWNpdHk9IjAuOSI+Q0xBU1NJRklFRDwvdGV4dD48L2c+PHRleHQgeD0iMjQiIHk9IjE5OCIgZmlsbD0iI2U5NDU2MCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCIgbGV0dGVyLXNwYWNpbmc9IjIiIG9wYWNpdHk9IjAuODUiPklOVEVSTkFMIEFVRElUIC8vIElOVEVHUklUWSBCUkVBQ0g8L3RleHQ+PC9zdmc+',
+  economy: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2ODAgMjIwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzA5MTAxMiIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTkyMiIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJhcmVhIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzNkZGM4NCIgc3RvcC1vcGFjaXR5PSIwLjMyIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjM2RkYzg0IiBzdG9wLW9wYWNpdHk9IjAiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjgwIiBoZWlnaHQ9IjIyMCIgZmlsbD0idXJsKCNiZykiLz48ZyBzdHJva2U9IiMxZTJkMzgiIHN0cm9rZS13aWR0aD0iMSI+PGxpbmUgeDE9IjAiIHkxPSI0NSIgeDI9IjY4MCIgeTI9IjQ1Ii8+PGxpbmUgeDE9IjAiIHkxPSI5MCIgeDI9IjY4MCIgeTI9IjkwIi8+PGxpbmUgeDE9IjAiIHkxPSIxMzUiIHgyPSI2ODAiIHkyPSIxMzUiLz48bGluZSB4MT0iMCIgeTE9IjE4MCIgeDI9IjY4MCIgeTI9IjE4MCIvPjxsaW5lIHgxPSIxMTAiIHkxPSIwIiB4Mj0iMTEwIiB5Mj0iMjIwIi8+PGxpbmUgeDE9IjIyMCIgeTE9IjAiIHgyPSIyMjAiIHkyPSIyMjAiLz48bGluZSB4MT0iMzMwIiB5MT0iMCIgeDI9IjMzMCIgeTI9IjIyMCIvPjxsaW5lIHgxPSI0NDAiIHkxPSIwIiB4Mj0iNDQwIiB5Mj0iMjIwIi8+PGxpbmUgeDE9IjU1MCIgeTE9IjAiIHgyPSI1NTAiIHkyPSIyMjAiLz48L2c+PGcgZmlsbD0iIzFjMjczMyIgb3BhY2l0eT0iMC43NSI+PHJlY3QgeD0iNDgiIHk9IjEzMCIgd2lkdGg9IjIyIiBoZWlnaHQ9IjYwIi8+PHJlY3QgeD0iODIiIHk9IjExMiIgd2lkdGg9IjIyIiBoZWlnaHQ9Ijc4Ii8+PHJlY3QgeD0iMTE2IiB5PSIxNDAiIHdpZHRoPSIyMiIgaGVpZ2h0PSI1MCIvPjxyZWN0IHg9IjE1MCIgeT0iOTYiIHdpZHRoPSIyMiIgaGVpZ2h0PSI5NCIvPjxyZWN0IHg9IjE4NCIgeT0iMTIwIiB3aWR0aD0iMjIiIGhlaWdodD0iNzAiLz48cmVjdCB4PSIyMTgiIHk9Ijg0IiB3aWR0aD0iMjIiIGhlaWdodD0iMTA2Ii8+PC9nPjxwYXRoIGQ9Ik0yNCAxNDggTDEyMCAxMjggTDE5NSAxNDQgTDI3OCA5NiBMMzUyIDExOCBMNDMwIDY4IEw1MDggMTM0IEw1OTAgOTIgTDY1NiAxMjIgTDY1NiAyMjAgTDI0IDIyMCBaIiBmaWxsPSJ1cmwoI2FyZWEpIi8+PHBvbHlsaW5lIHBvaW50cz0iMjQsMTQ4IDEyMCwxMjggMTk1LDE0NCAyNzgsOTYgMzUyLDExOCA0MzAsNjggNTA4LDEzNCA1OTAsOTIgNjU2LDEyMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2RkYzg0IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cG9seWxpbmUgcG9pbnRzPSI0MzAsNjggNTA4LDEzNCA1OTAsOTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2U5NDU2MCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iNDMwIiBjeT0iNjgiIHI9IjUiIGZpbGw9IiMzZGRjODQiLz48Y2lyY2xlIGN4PSI1MDgiIGN5PSIxMzQiIHI9IjUiIGZpbGw9IiNlOTQ1NjAiLz48dGV4dCB4PSIyNCIgeT0iMzIiIGZpbGw9IiMzZGRjODQiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI3MDAiIGxldHRlci1zcGFjaW5nPSIyIiBvcGFjaXR5PSIwLjg1Ij5NQUNST0VDT05PTUlDUyAvLyBWT0xBVElMSVRZIElOREVYPC90ZXh0Pjwvc3ZnPg==',
+  bank: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2ODAgMjIwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzA5MGQxNCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzE4MWIyNiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2ODAiIGhlaWdodD0iMjIwIiBmaWxsPSJ1cmwoI2JnKSIvPjxnIGZpbGw9IiMxNDE4MjQiIHN0cm9rZT0iIzNkZGM4NCIgc3Ryb2tlLW9wYWNpdHk9IjAuMzUiIHN0cm9rZS13aWR0aD0iMS41Ij48cG9seWdvbiBwb2ludHM9IjE4MCw2OCAzNDAsMjggNTAwLDY4Ii8+PHJlY3QgeD0iMTk1IiB5PSI2OCIgd2lkdGg9IjI5MCIgaGVpZ2h0PSIxNCIvPjxyZWN0IHg9IjIxMCIgeT0iODIiIHdpZHRoPSIyNCIgaGVpZ2h0PSI5MiIvPjxyZWN0IHg9IjI3NSIgeT0iODIiIHdpZHRoPSIyNCIgaGVpZ2h0PSI5MiIvPjxyZWN0IHg9IjM4MCIgeT0iODIiIHdpZHRoPSIyNCIgaGVpZ2h0PSI5MiIvPjxyZWN0IHg9IjQ0NSIgeT0iODIiIHdpZHRoPSIyNCIgaGVpZ2h0PSI5MiIvPjxyZWN0IHg9IjE4MCIgeT0iMTc0IiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjE2Ii8+PC9nPjxjaXJjbGUgY3g9IjM0MCIgY3k9IjEyOCIgcj0iMjgiIGZpbGw9IiMwZDEzMWEiIHN0cm9rZT0iI2ZmYjM0NyIgc3Ryb2tlLXdpZHRoPSIyLjUiLz48dGV4dCB4PSIzNDAiIHk9IjEzNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2ZmYjM0NyIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjIiIGZvbnQtd2VpZ2h0PSI4MDAiPiU8L3RleHQ+PHRleHQgeD0iMjQiIHk9IjMyIiBmaWxsPSIjM2RkYzg0IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iMiIgb3BhY2l0eT0iMC44OCI+Q0VOVFJBTCBCQU5LIC8vIExJUVVJRElUWSBDUklTSVM8L3RleHQ+PC9zdmc+',
+  protest: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2ODAgMjIwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzExMGIxNiIvPjxzdG9wIG9mZnNldD0iNjAlIiBzdG9wLWNvbG9yPSIjMjIxMDFkIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMGIwYjEyIi8+PC9saW5lYXJHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9ImZsYXJlIiBjeD0iNTAlIiBjeT0iNjglIiByPSI0NSUiPjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNlOTQ1NjAiIHN0b3Atb3BhY2l0eT0iMC40OCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMGIxNiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY4MCIgaGVpZ2h0PSIyMjAiIGZpbGw9InVybCgjYmcpIi8+PHJlY3Qgd2lkdGg9IjY4MCIgaGVpZ2h0PSIyMjAiIGZpbGw9InVybCgjZmxhcmUpIi8+PGcgZmlsbD0iIzE5MTYyNiI+PHBhdGggZD0iTTIzMCAxNTYgTDIzMCAxMDUgTDQ1MCAxMDUgTDQ1MCAxNTYgWiIvPjxwYXRoIGQ9Ik0yODUgMTA1IEMyODUgNjIgMzk1IDYyIDM5NSAxMDUgWiIvPjxyZWN0IHg9IjMzNiIgeT0iNDIiIHdpZHRoPSI4IiBoZWlnaHQ9IjIyIi8+PHJlY3QgeD0iMjQ4IiB5PSIxMTIiIHdpZHRoPSIxMiIgaGVpZ2h0PSI0NCIvPjxyZWN0IHg9IjI4MiIgeT0iMTEyIiB3aWR0aD0iMTIiIGhlaWdodD0iNDQiLz48cmVjdCB4PSIzMTYiIHk9IjExMiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjQ0Ii8+PHJlY3QgeD0iMzUyIiB5PSIxMTIiIHdpZHRoPSIxMiIgaGVpZ2h0PSI0NCIvPjxyZWN0IHg9IjM4NiIgeT0iMTEyIiB3aWR0aD0iMTIiIGhlaWdodD0iNDQiLz48cmVjdCB4PSI0MjAiIHk9IjExMiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjQ0Ii8+PC9nPjxnIGZpbGw9IiMwOTA5MGYiPjxwYXRoIGQ9Ik0wIDIyMCBMMCAxNzggUTMwIDE1OCA1NSAxNzggUTgwIDE1MiAxMTAgMTc2IFExNDIgMTUwIDE3NCAxNzYgUTIwNSAxNTQgMjM4IDE3NCBRMjc0IDE0OCAzMTAgMTc0IFEzNDYgMTUwIDM4MiAxNzQgUTQxOCAxNTIgNDU0IDE3NiBRNDkwIDE1MCA1MjYgMTc2IFE1NjIgMTU2IDU5OCAxNzggUTYzOCAxNTQgNjgwIDE3OCBMNjgwIDIyMCBaIi8+PC9nPjxnIHN0cm9rZT0iI2U5NDU2MCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSIjMTgxMjFmIj48bGluZSB4MT0iMTYyIiB5MT0iMTY0IiB4Mj0iMTYyIiB5Mj0iMTEyIi8+PHJlY3QgeD0iMTMyIiB5PSI5NiIgd2lkdGg9IjYwIiBoZWlnaHQ9IjI0IiByeD0iMyIvPjxsaW5lIHgxPSIzNDAiIHkxPSIxNjAiIHgyPSIzNDAiIHkyPSI5OCIvPjxyZWN0IHg9IjMwMiIgeT0iODAiIHdpZHRoPSI3NiIgaGVpZ2h0PSIyNiIgcng9IjMiLz48bGluZSB4MT0iNTE4IiB5MT0iMTY2IiB4Mj0iNTE4IiB5Mj0iMTE0Ii8+PHJlY3QgeD0iNDg4IiB5PSI5OCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjI0IiByeD0iMyIvPjwvZz48dGV4dCB4PSIyNCIgeT0iMzQiIGZpbGw9IiNlOTQ1NjAiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI3MDAiIGxldHRlci1zcGFjaW5nPSIyIiBvcGFjaXR5PSIwLjg4Ij5QVUJMSUMgU1FVQVJFIC8vIENJVklDIFBSRVNTVVJFPC90ZXh0Pjwvc3ZnPg==',
+  law: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2ODAgMjIwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzBiMGQxNyIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzE5MTYyNCIvPjwvbGluZWFyR3JhZGllbnQ+PHJhZGlhbEdyYWRpZW50IGlkPSJnb2xkIiBjeD0iNTAlIiBjeT0iNDYlIiByPSI0MiUiPjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNmZmIzNDciIHN0b3Atb3BhY2l0eT0iMC4yOCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzBiMGQxNyIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY4MCIgaGVpZ2h0PSIyMjAiIGZpbGw9InVybCgjYmcpIi8+PHJlY3Qgd2lkdGg9IjY4MCIgaGVpZ2h0PSIyMjAiIGZpbGw9InVybCgjZ29sZCkiLz48ZyBzdHJva2U9IiNmZmIzNDciIHN0cm9rZS13aWR0aD0iMi41IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxsaW5lIHgxPSIzNDAiIHkxPSI0MiIgeDI9IjM0MCIgeTI9IjE3OCIvPjxsaW5lIHgxPSIyOTIiIHkxPSIxNzgiIHgyPSIzODgiIHkyPSIxNzgiLz48bGluZSB4MT0iMjQyIiB5MT0iNzQiIHgyPSI0MzgiIHkyPSI2MiIvPjxwYXRoIGQ9Ik0yNDIgNzQgTDIxNCAxMjggTDI3MCAxMjggWiIgb3BhY2l0eT0iMC43Ii8+PHBhdGggZD0iTTIxMCAxMjggUTI0MiAxNTIgMjc0IDEyOCBaIiBmaWxsPSIjZmZiMzQ3IiBmaWxsLW9wYWNpdHk9IjAuMjUiLz48cGF0aCBkPSJNNDM4IDYyIEw0MTAgMTE2IEw0NjYgMTE2IFoiIG9wYWNpdHk9IjAuNyIvPjxwYXRoIGQ9Ik00MDYgMTE2IFE0MzggMTQwIDQ3MCAxMTYgWiIgZmlsbD0iI2ZmYjM0NyIgZmlsbC1vcGFjaXR5PSIwLjI1Ii8+PGNpcmNsZSBjeD0iMzQwIiBjeT0iNjgiIHI9IjYiIGZpbGw9IiNmZmIzNDciLz48L2c+PGcgZmlsbD0iIzIzMjMzNiIgb3BhY2l0eT0iMC41Ij48cmVjdCB4PSI2NCIgeT0iNDIiIHdpZHRoPSIxOCIgaGVpZ2h0PSIxNDgiIHJ4PSIyIi8+PHJlY3QgeD0iMTA0IiB5PSI0MiIgd2lkdGg9IjE4IiBoZWlnaHQ9IjE0OCIgcng9IjIiLz48cmVjdCB4PSI1NTgiIHk9IjQyIiB3aWR0aD0iMTgiIGhlaWdodD0iMTQ4IiByeD0iMiIvPjxyZWN0IHg9IjU5OCIgeT0iNDIiIHdpZHRoPSIxOCIgaGVpZ2h0PSIxNDgiIHJ4PSIyIi8+PC9nPjx0ZXh0IHg9IjI0IiB5PSIzMiIgZmlsbD0iI2ZmYjM0NyIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCIgbGV0dGVyLXNwYWNpbmc9IjIiIG9wYWNpdHk9IjAuODgiPkNPTlNUSVRVVElPTkFMIENPVVJUIC8vIFJVTEUgT0YgTEFXPC90ZXh0Pjwvc3ZnPg==',
+  parliament: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2ODAgMjIwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzBiMGMxNiIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzFiMTQyNCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2ODAiIGhlaWdodD0iMjIwIiBmaWxsPSJ1cmwoI2JnKSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhhOGFhMyIgc3Ryb2tlLXdpZHRoPSI2IiBvcGFjaXR5PSIwLjI4Ij48cGF0aCBkPSJNMTMwIDE4NSBBMjEwIDEzMCAwIDAgMSA1NTAgMTg1Ii8+PHBhdGggZD0iTTE4MCAxODUgQTE2MCA5OCAwIDAgMSA1MDAgMTg1Ii8+PHBhdGggZD0iTTIzMCAxODUgQTExMCA2NiAwIDAgMSA0NTAgMTg1Ii8+PC9nPjxyZWN0IHg9IjI5NSIgeT0iMTU2IiB3aWR0aD0iOTAiIGhlaWdodD0iNDAiIHJ4PSI0IiBmaWxsPSIjMTcxNzI2IiBzdHJva2U9IiNlOTQ1NjAiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjM0MCIgY3k9IjEzNCIgcj0iMTIiIGZpbGw9IiNlOTQ1NjAiIG9wYWNpdHk9IjAuNzUiLz48dGV4dCB4PSIyNCIgeT0iMzIiIGZpbGw9IiNlOTQ1NjAiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI3MDAiIGxldHRlci1zcGFjaW5nPSIyIiBvcGFjaXR5PSIwLjg4Ij5QQVJMSUFNRU5UIEZMT09SIC8vIENPQUxJVElPTiBWT1RFPC90ZXh0Pjwvc3ZnPg==',
+  diplomacy: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2ODAgMjIwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzA4MGQxNyIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzE0MTkyYiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2ODAiIGhlaWdodD0iMjIwIiBmaWxsPSJ1cmwoI2JnKSIvPjxnIHN0cm9rZT0iIzRkOWRmZiIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iMC4yOCIgc3Ryb2tlLXdpZHRoPSIxLjQiPjxjaXJjbGUgY3g9IjM0MCIgY3k9IjExMiIgcj0iNzYiLz48ZWxsaXBzZSBjeD0iMzQwIiBjeT0iMTEyIiByeD0iMzgiIHJ5PSI3NiIvPjxsaW5lIHgxPSIyNjQiIHkxPSIxMTIiIHgyPSI0MTYiIHkyPSIxMTIiLz48bGluZSB4MT0iMjc0IiB5MT0iNzYiIHgyPSI0MDYiIHkyPSI3NiIvPjxsaW5lIHgxPSIyNzQiIHkxPSIxNDgiIHgyPSI0MDYiIHkyPSIxNDgiLz48L2c+PHBhdGggZD0iTTEyMCAxMTIgUTIzMCA1MiAzNDAgMTEyIFQ1NjAgMTEyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmIzNDciIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWRhc2hhcnJheT0iNiA0IiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSIxMjAiIGN5PSIxMTIiIHI9IjYiIGZpbGw9IiNmZmIzNDciLz48Y2lyY2xlIGN4PSI1NjAiIGN5PSIxMTIiIHI9IjYiIGZpbGw9IiNlOTQ1NjAiLz48dGV4dCB4PSIyNCIgeT0iMzIiIGZpbGw9IiM0ZDlkZmYiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI3MDAiIGxldHRlci1zcGFjaW5nPSIyIiBvcGFjaXR5PSIwLjg4Ij5GT1JFSUdOIEFGRkFJUlMgLy8gU1RSQVRFR0lDIFNVTU1JVDwvdGV4dD48L3N2Zz4='
+};
+
+const LEVELS = {
+  easy: {
+    label: 'Лёгкий',
+    startStat: 50,
+    startBudget: 100,
+    failLimit: 15,
+    questions: [
+      { blk: 'Блок I · Энергия', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tuticorin_Thermal_Power_Station_at_Night.jpg?width=800', img: IMG.energy, s: 'Враг разбомбил 40% генерации. На носу зима. Нужны деньги и решения.', i: 'Классика жанра: энергетика как политический аргумент.', o: [
+          { t: 'Поднять тарифы для населения', e: { eco: 12, trust: -14, law: 2, sec: 0 }, b: 15, why: 'Деньги есть, но каждая платёжка теперь агитирует против вас.', good: true },
+          { t: 'Включить печатный станок', e: { eco: -16, trust: 4, law: -2, sec: 0 }, b: 20, why: 'Быстрые деньги, медленная инфляция. Через полгода заплатят все.' },
+          { t: 'Обязать бизнес перейти на генераторы', e: { eco: -4, trust: -4, law: 0, sec: 6 }, b: -5, why: 'Самое дешёвое решение для казны. Не самое популярное у предпринимателей.', good: true }
+      ]},
+      { blk: 'Блок I · Кадры', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hospital_ward.jpg?width=800', img: IMG.corruption, s: 'Министр здравоохранения — блестящий хирург, но был фигурантом дела о взятке.', i: 'Экзаменатор уже открыл блокнот.', o: [
+          { t: 'Уволить', e: { eco: -4, trust: 8, law: 10, sec: -2 }, b: 0, why: 'Чисто по закону. Но вы потеряли единственного, кто понимал систему.' },
+          { t: 'Оставить', e: { eco: 6, trust: -10, law: -12, sec: 2 }, b: 0, why: 'Эффективность куплена ценой институтов. Инвесторы это видят.' },
+          { t: 'Перевести на главного врача больницы подальше', e: { eco: 2, trust: 2, law: 4, sec: 2 }, b: 0, why: 'Наказание без уничтожения. Редкий жанр в политике.', good: true }
+      ]},
+      { blk: 'Блок I · Экономика', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Switchyard_of_electric_substation_750kV.png?width=800', img: IMG.economy, s: 'Завод в руинах, олигарх сбежал за границу. На восстановление нужно $500 млн.', i: 'Деньги есть только у тех, кто их уже увёз.', o: [
+          { t: 'Национализировать', e: { eco: -10, trust: 6, law: -8, sec: 2 }, b: -20, why: 'Популярно ровно до первого иска в международном арбитраже.' },
+          { t: 'Отдать в концессию на 30 лет', e: { eco: 14, trust: -4, law: 8, sec: 2 }, b: 10, why: 'Деньги пришли, завод работает, вы отдали будущее ради настоящего.', good: true },
+          { t: 'Распродать по частям', e: { eco: -14, trust: -8, law: 0, sec: -4 }, b: 5, why: 'Быстро, грязно и с комиссией посредникам.' }
+      ]},
+      { blk: 'Блок I · Право', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/The_Chamber,_Swedish_Parliament.jpg?width=800', img: IMG.parliament, s: 'Нужен важный закон. Фронт ждёт снабжения, но текст закона откровенно сырой.', i: '«Потом перепишем» — самая дорогая фраза в законодательстве.', o: [
+          { t: 'Голосовать как есть, быстро', e: { eco: 2, trust: 2, law: -12, sec: 8 }, b: 0, why: 'Фронт получил. Страна получила закон, который придётся чинить годами.' },
+          { t: 'Отправить на дебаты', e: { eco: -2, trust: 4, law: 10, sec: -10 }, b: 0, why: 'Правильно по процедуре, дорого по времени.' },
+          { t: 'Принять быстро, но с пакетом поправок', e: { eco: 2, trust: 4, law: 4, sec: 6 }, b: 0, why: 'Компромисс, который работает. Скучно, но точно.', good: true }
+      ]},
+      { blk: 'Блок I · Война', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Helicopter_rescuing_people_from_flood_in_Petone.jpg?width=800', img: IMG.flood, s: 'Наводнение, в зоне затопления 5000 человек. Но через эти сёла идёт оружие на фронт.', i: 'Логистика не умеет сочувствовать.', o: [
+          { t: 'Отменить эвакуацию, приоритет — оружие', e: { eco: 0, trust: -18, law: -10, sec: 10 }, b: 0, why: 'Фронт получил снаряды. Страна получила 5000 личных трагедий.' },
+          { t: 'Все силы на эвакуацию', e: { eco: -6, trust: 14, law: 6, sec: -12 }, b: -10, why: 'Люди спасены, фронт просел. Вам это припомнят оба лагеря.' },
+          { t: 'Вертолёты — на людей, грузовики — на оружие', e: { eco: -4, trust: 8, law: 4, sec: 6 }, b: -15, why: 'Дороже всего и лучше всего. Политика — это распределение дефицита.', good: true }
+      ]},
+      { blk: 'Блок I · Экономика', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/NYSE_Building.JPG?width=800', img: IMG.bank, s: 'Центробанк поднял ставку до 20%. Бизнес в ярости и требует вмешаться.', i: 'У вас нет рычага. У вас есть мнение.', o: [
+          { t: 'Публично потребовать снизить ставку', e: { eco: -8, trust: 6, law: -8, sec: 0 }, b: 0, why: 'Понравилось бизнесу, не понравилось инвесторам и МВФ.' },
+          { t: 'Не вмешиваться', e: { eco: 10, trust: -6, law: 8, sec: 0 }, b: 0, why: 'Самое непопулярное и самое грамотное. Независимость ЦБ стоит дорого.', good: true },
+          { t: 'Сменить главу ЦБ на «своего»', e: { eco: -18, trust: 2, law: -16, sec: 0 }, b: 0, why: 'Теперь ставку определяете вы. И инфляцию тоже.' }
+      ]},
+      { blk: 'Блок I · Право', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/CourtGavel.JPG?width=800', img: IMG.law, s: 'Журналист нашёл у вас в декларации незадекларированный участок земли.', i: 'Экзаменатор любит внезапные вопросы.', o: [
+          { t: 'Сказать, что это ошибка техники', e: { eco: 0, trust: -10, law: -6, sec: 0 }, b: 0, why: 'Техника в этой стране виновата во всём. Никто не верит.' },
+          { t: 'Признать, доплатить налог, объяснить', e: { eco: 0, trust: 6, law: 8, sec: 0 }, b: -2, why: 'Больнее всего в моменте и выгоднее всего в долгую.', good: true },
+          { t: 'Атаковать журналиста через суд', e: { eco: -4, trust: -14, law: -10, sec: 0 }, b: -5, why: 'Теперь у истории есть продолжение. На целый сезон.' }
+      ]},
+      { blk: 'Блок II · Война', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/UA_Leopard_2A6_04.jpg?width=800', img: IMG.war, s: 'Генерал требует ещё 200 тысяч мобилизованных. Экономика трещит по швам.', i: 'Военные всегда просят больше. Вопрос — кого вы слушаете.', o: [
+          { t: 'Дать 200 тысяч', e: { eco: -12, trust: -16, law: -6, sec: 14 }, b: -20, why: 'Безопасность выросла. Экономика и доверие просели пропорционально.' },
+          { t: 'Дать 80 тысяч, усилить подготовку и дроны', e: { eco: -4, trust: -4, law: 2, sec: 10 }, b: -10, why: 'Меньше людей, больше смысла. Генерал обиделся, тыл выжил.', good: true },
+          { t: 'Отложить решение', e: { eco: 0, trust: -4, law: 0, sec: -12 }, b: 0, why: 'Отложенное решение — тоже решение. Просто худшее.' }
+      ]},
+      { blk: 'Блок II · Кадры', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/House_of_Commons_Chamber_1.png?width=800', img: IMG.parliament, s: 'Два ключевых министра конфликтуют публично и блокируют работу друг друга.', i: 'Классика: два профессионала, один бюджет.', o: [
+          { t: 'Уволить обоих', e: { eco: -6, trust: -6, law: 4, sec: -4 }, b: 0, why: 'Институты выжили, управляемость — нет. Полгода на раскачку новых.' },
+          { t: 'Оставить обоих, жёстко разделить полномочия', e: { eco: 6, trust: 2, law: 6, sec: 2 }, b: 0, why: 'Скучно, зато работает. Так и делается в нормальных странах.', good: true },
+          { t: 'Встать на сторону сильнейшего', e: { eco: 6, trust: -4, law: -6, sec: 2 }, b: 0, why: 'Быстро, но второй министр теперь ваш враг в парламенте.' }
+      ]},
+      { blk: 'Блок II · Война', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/United_Nations_HQ.jpg?width=800', img: IMG.diplomacy, s: 'Союзник требует поддержать его резолюцию в обмен на крупный транш помощи.', i: 'Внешняя политика — это торговля, где платят не всегда деньгами.', o: [
+          { t: 'Согласиться полностью', e: { eco: 6, trust: -10, law: -4, sec: 4 }, b: 25, why: 'Деньги пришли, но теперь вы участник чужой игры.' },
+          { t: 'Отказаться', e: { eco: -10, trust: 6, law: 6, sec: -10 }, b: 0, why: 'Чисто, но дорого. Союзник запомнил.' },
+          { t: 'Поддержать невоенно — гуманитарно и политически', e: { eco: 4, trust: 2, law: 4, sec: 4 }, b: 12, why: 'Минимальная цена входа, максимальная гибкость.', good: true }
+      ]},
+      { blk: 'Блок II · Право', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/10_-_hands_shaking_with_euro_bank_notes_inside_handshake_-_royalty_free,_without_copyright,_public_domain_photo_image_01.JPG?width=800', img: IMG.corruption, s: 'Крупный чиновник из вашей команды попался на взятке. Он ваш давний друг.', i: 'Личные связи — это тоже политический ресурс. Пока не станут обузой.', o: [
+          { t: 'Прикрыть, дать второй шанс', e: { eco: -8, trust: -16, law: -16, sec: 0 }, b: 0, why: 'Все всё видели. Теперь вы не просто друг, а соучастник.' },
+          { t: 'Уволить публично и передать дело в суд', e: { eco: 2, trust: 10, law: 12, sec: 0 }, b: 0, why: 'Больнее всего лично, полезнее всего системно.', good: true },
+          { t: 'Перевести на другую должность тихо', e: { eco: -4, trust: -10, law: -8, sec: 0 }, b: 0, why: 'Полумера. Ни реформы, ни справедливости, ни тишины.' }
+      ]},
+      { blk: 'Блок II · Экономика', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/University_Students.jpg?width=800', img: IMG.economy, s: 'Реформа образования даст результат через 10 лет, а выборы — через год.', i: 'Горизонт планирования — главный политический налог.', o: [
+          { t: 'Начать сейчас, несмотря на выборы', e: { eco: 8, trust: -6, law: 6, sec: 2 }, b: -10, why: 'Проиграете выборы, но страна получит школу. Редкий выбор.', good: true },
+          { t: 'Отложить до после выборов', e: { eco: 2, trust: 4, law: 0, sec: 0 }, b: 0, why: 'Победили. И потеряли три года, которых не вернуть.' },
+          { t: 'Сделать «быструю» реформу за год', e: { eco: -10, trust: -8, law: -4, sec: 0 }, b: -8, why: 'Быстрая реформа образования — это как быстрая беременность.' }
+      ]},
+      { blk: 'Блок II · Безопасность', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Data_center_roof.jpg?width=800', img: IMG.cyber, s: 'Хакеры взломали госреестры. Утекли данные миллионов граждан.', i: 'Кризис коммуникации: молчать нельзя, говорить страшно.', o: [
+          { t: 'Скрыть, пока не разберутся', e: { eco: 0, trust: -14, law: -8, sec: -6 }, b: 0, why: 'Утечка всегда всплывает. Скрытая утечка всплывает вдвойне.' },
+          { t: 'Публично признать, дать план защиты', e: { eco: -2, trust: 8, law: 6, sec: 4 }, b: -8, why: 'Честность в кризисе — единственный бесплатный ресурс.', good: true },
+          { t: 'Обвинить внешнего врага и закрыть тему', e: { eco: 0, trust: -6, law: -2, sec: -4 }, b: 0, why: 'Враг, может, и виноват. Но данные граждан всё равно в сети.' }
+      ]},
+      { blk: 'Блок II · Право', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Parlsquareprotests.jpg?width=800', img: IMG.protest, s: 'Регион требует широкой автономии под угрозой массовых забастовок.', i: 'Федерация — это искусство не доводить до конца.', o: [
+          { t: 'Дать широкую автономию', e: { eco: -4, trust: 10, law: -6, sec: -10 }, b: -5, why: 'Мирно сейчас, но прецедент создан. Остальные регионы уже пишут письма.' },
+          { t: 'Жёстко отказать и ввести нацгвардию', e: { eco: 2, trust: -14, law: -6, sec: 8 }, b: -5, why: 'Порядок восстановлен. Проблема — нет.' },
+          { t: 'Дать культурную автономию и деньги на инфраструктуру', e: { eco: 4, trust: 6, law: 4, sec: 4 }, b: -12, why: 'Отдали не власть, а бюджет. Власть осталась у центра.', good: true }
+      ]},
+      { blk: 'Блок II · Экономика', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Euro_Banknotes.jpg?width=800', img: IMG.bank, s: 'Национальная валюта упала на 15% за неделю. В обменниках очереди.', i: 'В такие моменты вы либо управляете паникой, либо её создаёте.', o: [
+          { t: 'Ввести жёсткий контроль капитала', e: { eco: -10, trust: -6, law: -4, sec: 2 }, b: 0, why: 'Остановили панику. Отпугнули всех, кто мог принести валюту.' },
+          { t: 'Ничего не делать, дать рынку успокоиться', e: { eco: 8, trust: -6, law: 4, sec: 0 }, b: 0, why: 'Через неделю курс стабилизировался. Вы выглядели хладнокровно.', good: true },
+          { t: 'Публично пообещать «курс будет стабильным»', e: { eco: -6, trust: -12, law: 0, sec: 0 }, b: -15, why: 'Обещание, которое нельзя выполнить, — это подарок спекулянтам.' }
+      ]},
+      { blk: 'Блок III · Личность', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Parlsquareprotests.jpg?width=800', img: IMG.protest, s: 'Вы можете принять популярное решение или правильное. Одновременно — нельзя.', i: 'Здесь нет верного ответа. Есть ваш ответ.', o: [
+          { t: 'Популярное', e: { eco: -6, trust: 12, law: -4, sec: 0 }, b: -10, why: 'Вы человек системы. Система это запомнит.' },
+          { t: 'Правильное', e: { eco: 10, trust: -10, law: 10, sec: 2 }, b: 5, why: 'Вы человек принципа. Избиратель это тоже запомнит.', good: true },
+          { t: 'Отложить, пока не станет очевидно', e: { eco: 0, trust: -4, law: 0, sec: -4 }, b: 0, why: 'Самый частый выбор в реальной политике. И самый дорогой.' }
+      ]},
+      { blk: 'Блок III · Власть', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/The_Chamber,_Swedish_Parliament.jpg?width=800', img: IMG.parliament, s: 'Вам предлагают увеличить свой срок полномочий «ради стабильности в кризис».', i: 'Экзаменатор отложил ручку и смотрит внимательно.', o: [
+          { t: 'Согласиться', e: { eco: 0, trust: -16, law: -18, sec: 4 }, b: 0, why: 'Стабильность обеспечена. На какое-то время.' },
+          { t: 'Отказаться публично', e: { eco: 0, trust: 14, law: 14, sec: 0 }, b: 0, why: 'Редкий жест. Его будут вспоминать дольше, чем ваши законы.', good: true },
+          { t: 'Вынести на референдум', e: { eco: -2, trust: 8, law: 4, sec: 0 }, b: -10, why: 'Мудро. И дорого. И медленно. Как всё правильное.' }
+      ]},
+      { blk: 'Блок III · Право', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Web_Summit_2018_-_Press_Conference_-_Day_2,_November_7_DSC_5326_(45767925171).jpg?width=800', img: IMG.protest, s: 'СМИ пишут о вас откровенную неправду в разгар тяжёлых переговоров.', i: 'Свобода прессы — это не про журналистов. Это про вас.', o: [
+          { t: 'Использовать рычаг и закрыть издание', e: { eco: 0, trust: -14, law: -14, sec: 2 }, b: 0, why: 'Стало тише. И страшнее.' },
+          { t: 'Ответить публично, по фактам', e: { eco: 0, trust: 8, law: 6, sec: 0 }, b: 0, why: 'Скучно и правильно. Работает чаще, чем кажется.', good: true },
+          { t: 'Игнорировать', e: { eco: 0, trust: -2, law: 4, sec: 0 }, b: 0, why: 'Иногда лучший ответ — отсутствие ответа.' }
+      ]},
+      { blk: 'Блок III · Власть', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/House_of_Commons_Chamber_1.png?width=800', img: IMG.parliament, s: 'Ваш рейтинг 70%. Советники шепчут провести досрочные выборы, пока вы на пике.', i: 'Победа, которую можно отложить, — это роскошь.', o: [
+          { t: 'Провести досрочные выборы', e: { eco: -4, trust: 4, law: -6, sec: 0 }, b: -10, why: 'Смело. Иногда глупо. Но всегда честно.' },
+          { t: 'Доработать срок по графику', e: { eco: 4, trust: -4, law: 6, sec: 2 }, b: 0, why: 'Скучно, предсказуемо, конституционно.', good: true },
+          { t: 'Дождаться, пока рейтинг вырастет ещё', e: { eco: 0, trust: -8, law: 0, sec: 0 }, b: 0, why: 'Жадность — самый распространённый политический грех.' }
+      ]},
+      { blk: 'Блок III · Право', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/10_-_hands_shaking_with_euro_bank_notes_inside_handshake_-_royalty_free,_without_copyright,_public_domain_photo_image_01.JPG?width=800', img: IMG.corruption, s: 'В стране коррупция. С чего начать: с ближнего круга или с оппозиции?', i: 'Борьба с коррупцией — это всегда вопрос: чья коррупция.', o: [
+          { t: 'Бить по всем, включая своих', e: { eco: -8, trust: 14, law: 14, sec: -4 }, b: 0, why: 'Дорого, опасно и правильно. Экзаменатор поставил галочку.', good: true },
+          { t: 'Бить только по оппозиции', e: { eco: 2, trust: -12, law: -14, sec: 2 }, b: 0, why: 'Это не борьба с коррупцией. Это борьба с конкурентами.' },
+          { t: 'Создать комиссию и подождать', e: { eco: 0, trust: -6, law: 0, sec: 0 }, b: -5, why: 'Комиссия работает. Уже четвёртый год.' }
+      ]},
+      { blk: 'Блок III · Экономика', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/The_Tokyo_Stock_Exchange_-_main_room_3.jpg?width=800', img: IMG.economy, s: 'Молодёжь уезжает из страны. Специалисты ищут лучшей жизни.', i: 'Утечка мозгов — это не про патриотизм. Это про условия.', o: [
+          { t: 'Ограничить выезд', e: { eco: -10, trust: -14, law: -12, sec: 4 }, b: 0, why: 'Уехали не все. Но теперь точно не вернутся.' },
+          { t: 'Создать условия и гранты для возвращения', e: { eco: 8, trust: 8, law: 6, sec: 0 }, b: -15, why: 'Долго, дорого, работает. Как обычно.', good: true },
+          { t: 'Ничего не делать', e: { eco: -4, trust: -2, law: 0, sec: 0 }, b: 0, why: 'Рынок решит. Рынок уже решил — не в вашу пользу.' }
+      ]},
+      { blk: 'Блок III · Личность', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Courtroom_One_Gavel_-_Flickr_-_Joe_Gratz.jpg?width=800', img: IMG.law, s: 'Вас просят назвать один главный приоритет государства на ближайшие 5 лет.', i: 'Последний вопрос. Экзаменатор смотрит на часы.', o: [
+          { t: 'Безопасность', e: { eco: -4, trust: -4, law: -2, sec: 12 }, b: -5, why: 'Порядок прежде всего. Цена — всегда потом.' },
+          { t: 'Экономика', e: { eco: 14, trust: -2, law: 0, sec: -4 }, b: 10, why: 'Хлеб прежде всего. Иногда это работает.' },
+          { t: 'Люди и институты', e: { eco: 2, trust: 12, law: 12, sec: 0 }, b: -5, why: 'Самый долгий путь. И единственный, который не обнуляется.', good: true }
+      ]},
+      { blk: 'Блок III · Личность', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Parlsquareprotests.jpg?width=800', img: IMG.protest, s: 'Финальный вопрос экзаменатора: зачем вы вообще пошли в политику?', i: 'Он не проверяет ответ. Он проверяет, задумались ли вы.', o: [
+          { t: 'Чтобы изменить страну', e: { eco: 4, trust: 4, law: 4, sec: 4 }, b: 0, why: 'Хороший ответ. Если это правда.', good: true },
+          { t: 'Чтобы не пустить худших', e: { eco: 0, trust: -2, law: 4, sec: 4 }, b: 0, why: 'Честный ответ. И тревожный.' },
+          { t: 'Потому что больше некому', e: { eco: -2, trust: 2, law: -4, sec: 2 }, b: 0, why: 'Самый распространённый ответ в истории. И самый опасный.' }
+      ]}
+    ]
+  },
+
+  medium: {
+    label: 'Средний',
+    startStat: 45,
+    startBudget: 85,
+    failLimit: 18,
+    questions: [
+      { blk: 'Кризис I · Энергетика', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Oil_and_gas_pipeline.jpg?width=800', img: IMG.energy, s: 'Главный поставщик газа поднял цену на 60% перед зимой и требует продлить кабальный контракт на 10 лет.', i: 'Тепло в домах сейчас против энергетической зависимости завтра.', o: [
+          { t: 'Подписать контракт на 10 лет ради спокойной зимы', e: { eco: -10, trust: 6, law: -4, sec: -10 }, b: -10, why: 'Батареи горячие, но вы заложили будущие бюджеты и суверенитет.' },
+          { t: 'Отказаться, срочно закупать СПГ на споте и ввести лимиты тепла', e: { eco: -6, trust: -8, law: 4, sec: 8 }, b: -18, why: 'Холодно в квартирах и дорого в моменте, но шантаж провалился.', good: true },
+          { t: 'Потребовать от олигархов покрыть разницу из сверхприбылей', e: { eco: -12, trust: 8, law: -8, sec: 2 }, b: 6, why: 'Избиратель аплодирует, бизнес сворачивает инвестиции в отрасль.' }
+      ]},
+      { blk: 'Кризис I · Логистика', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Cargo_ship.JPG?width=800', img: IMG.economy, s: 'Соседняя страна заблокировала ваши порты и транзит зерна под предлогом «фитосанитарного контроля».', i: 'Экспорт стоит, валютная выручка тает каждый день.', o: [
+          { t: 'Ввести зеркальное эмбарго на их товары', e: { eco: -10, trust: 6, law: 2, sec: -4 }, b: -5, why: 'Гордо, но торговая война ударила по вашим же потребителям.' },
+          { t: 'Подать иск в ВТО и перенаправить грузы через дорогой ж/д коридор', e: { eco: 4, trust: -4, law: 8, sec: 4 }, b: -14, why: 'Долго и дорого, но вы не сорвались в истерику и сохранили рынки.', good: true },
+          { t: 'Выкупить урожай за счёт бюджета на госсклады', e: { eco: -8, trust: 8, law: 0, sec: 0 }, b: -22, why: 'Фермеры довольны, бюджет просел, зерно гниёт на складах.' }
+      ]},
+      { blk: 'Кризис I · Оборона', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Military_convoy_lights_front.jpg?width=800', img: IMG.corruption, s: 'Расследователи доказали: закупка зимней формы для армии прошла по завышенной вдвое цене через фирму-прокладку.', i: 'Глава Минобороны — эффективный организатор, но подписи под контрактом его зама.', o: [
+          { t: 'Засекретить аудит «чтобы не деморализовать фронт»', e: { eco: -6, trust: -16, law: -14, sec: 4 }, b: 0, why: 'Секрет утек через неделю. Теперь вы выглядите покрывателем мародёров.' },
+          { t: 'Арестовать зама, уволить министра и открыть все тендеры тыла', e: { eco: 4, trust: 10, law: 10, sec: -6 }, b: 6, why: 'Снабжение просело на месяц, но армия и союзники снова верят системе.', good: true },
+          { t: 'Оставить министра, обязать поставщика вернуть разницу тихо', e: { eco: 2, trust: -10, law: -8, sec: 4 }, b: 4, why: 'Деньги вернули частично, но сигнал всем чиновникам однозначный: воровать можно.' }
+      ]},
+      { blk: 'Кризис I · Социалка', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Euro_Banknotes.jpg?width=800', img: IMG.bank, s: 'Дефицит пенсионного фонда достиг 4% ВВП. МВФ замораживает кредит, если не сократить расходы.', i: 'Пенсионеры — самый дисциплинированный электорат страны.', o: [
+          { t: 'Поднять пенсионный возраст на 3 года с этого месяца', e: { eco: 12, trust: -16, law: 4, sec: -4 }, b: 14, why: 'Деньги спасены, но улицы перекрыты, а рейтинг обрушился.' },
+          { t: 'Ввести налог на сверхдоходы и плавное повышение возраста с переходным периодом', e: { eco: 6, trust: -4, law: 6, sec: 2 }, b: 8, why: 'Компромисс удержал и транш МВФ, и социальный мир.', good: true },
+          { t: 'Допечатать деньги для индексации пенсий', e: { eco: -14, trust: 8, law: -4, sec: 0 }, b: -6, why: 'Через 4 месяца инфляция съела прибавку, а транш МВФ отменён.' }
+      ]},
+      { blk: 'Кризис I · Парламент', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/House_of_Commons_Chamber_1.png?width=800', img: IMG.parliament, s: 'Младший партнёр по коалиции шантажирует развалом большинства, если не отдать ему контроль над таможней.', i: 'Без них закон о бюджете на следующий год не пройдёт.', o: [
+          { t: 'Отдать таможню в обмен на голоса за бюджет', e: { eco: -10, trust: -10, law: -12, sec: -4 }, b: 6, why: 'Бюджет принят, но через три месяца таможня превратилась в чёрную дыру.' },
+          { t: 'Отказать и договориться ситуативно с внефракционными под конкретные статьи', e: { eco: 4, trust: 4, law: 6, sec: 2 }, b: -6, why: 'Трудная дипломатия, бюджет урезан, но схемы на таможню не пущены.', good: true },
+          { t: 'Распустить парламент и назначить внеочередные выборы в разгар кризиса', e: { eco: -8, trust: -4, law: 4, sec: -10 }, b: -14, why: 'Четыре месяца паралича власти, пока враги и рынки проверяют вас на прочность.' }
+      ]},
+      { blk: 'Кризис II · Кибербезопасность', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Data_center_roof.jpg?width=800', img: IMG.cyber, s: 'Вирус-шифровальщик парализовал расчётный центр трёх крупнейших банков. Карты не работают.', i: 'Через 12 часов у банкоматов начнутся драки.', o: [
+          { t: 'Ввести лимит на снятие наличных и подключить резервный клиринг Центробанка', e: { eco: 4, trust: -6, law: 6, sec: 8 }, b: -8, why: 'Очереди злые, но финансовая система выстояла без краха.', good: true },
+          { t: 'Влить неограниченную ликвидность и объявить трёхдневные «банковские каникулы»', e: { eco: -10, trust: -10, law: 0, sec: 2 }, b: -15, why: 'Паника усилилась: все уверены, что банки обанкротились.' },
+          { t: 'Запретить СМИ писать о сбое под предлогом нацбезопасности', e: { eco: -4, trust: -14, law: -12, sec: -4 }, b: 0, why: 'Слухи в мессенджерах вызвали набег вкладчиков быстрее любых новостей.' }
+      ]},
+      { blk: 'Кризис II · Суды', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/CourtGavel.JPG?width=800', img: IMG.law, s: 'Конституционный суд отменил ваш ключевой антикоррупционный закон. Судьи ссылаются на процедурные нарушения.', i: 'У половины судей этого суда обнаружены необъяснимые активы.', o: [
+          { t: 'Уволить судей президентским указом вопреки Конституции', e: { eco: -4, trust: 10, law: -18, sec: 2 }, b: 0, why: 'Толпа в восторге, но вы только что убили независимость судов.' },
+          { t: 'Перевнести закон без ошибок и запустить прозрачную переаттестацию судей через парламент', e: { eco: 4, trust: 4, law: 10, sec: 2 }, b: -4, why: 'Медленно и нервно, зато ни один юрист не назовёт это узурпацией.', good: true },
+          { t: 'Игнорировать решение суда и продолжать применять отменённый закон', e: { eco: -6, trust: -8, law: -14, sec: -4 }, b: 0, why: 'Правовой нигилизм: теперь ваши решения тоже могут не исполнять.' }
+      ]},
+      { blk: 'Кризис II · Энергетика', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tuticorin_Thermal_Power_Station_at_Night.jpg?width=800', img: IMG.energy, s: 'После серии атак в трёх промышленных областях свет дают по 4 часа в сутки. Заводы останавливаются.', i: 'Выбор между оборонными цехами и жилыми кварталами.', o: [
+          { t: 'Отдать всю энергию оборонным и экспортным заводам, дома — по остаточному принципу', e: { eco: 8, trust: -16, law: -4, sec: 8 }, b: 4, why: 'Снаряды выпускаются, но города замерзают и выходят на протесты.' },
+          { t: 'Перевести заводы на ночной график, импортировать электроэнергию по аварийной цене', e: { eco: 2, trust: 6, law: 4, sec: 4 }, b: -16, why: 'Дорогая балансировка, но и заводы крутятся, и люди не бунтуют.', good: true },
+          { t: 'Снизить напряжение в сети для всех одновременно ради равенства', e: { eco: -12, trust: -6, law: 0, sec: -8 }, b: -4, why: 'Сгорели трансформаторы и оборудование на заводах. Идеальное равенство в темноте.' }
+      ]},
+      { blk: 'Кризис II · Транспорт', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Central_Railway_Building_-_CRB.jpg?width=800', img: IMG.protest, s: 'Профсоюз железнодорожников объявил бессрочную забастовку, требуя +45% к зарплате.', i: 'Через железную дорогу идёт 70% грузов страны.', o: [
+          { t: 'Признать забастовку незаконной и ввести на станции полицию', e: { eco: 4, trust: -14, law: -10, sec: 4 }, b: 0, why: 'Поезда поехали через силу, но забастовка перекинулась на порты.' },
+          { t: 'Согласиться на +45% немедленно', e: { eco: -14, trust: 8, law: 0, sec: 2 }, b: -20, why: 'Завтра с тем же требованием придут врачи, учителя и энергетики.' },
+          { t: 'Дать +18% индексации сейчас и долю от прибыли грузоперевозок в обмен на мораторий', e: { eco: 2, trust: 4, law: 6, sec: 4 }, b: -9, why: 'Профсоюз получил лицо, бюджет выдержал, пути открыты.', good: true }
+      ]},
+      { blk: 'Кризис II · Война', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/UA_Leopard_2A6_04.jpg?width=800', img: IMG.war, s: 'На одном из участков фронта оборона проседает. У вас есть один стратегический резерв.', i: 'Отправить его сейчас — оголить северную границу. Придержать — риск прорыва.', o: [
+          { t: 'Бросить весь резерв на прорыв прямо сейчас', e: { eco: -4, trust: 4, law: 0, sec: 6 }, b: -10, why: 'Фронт удержан, но северная граница теперь прикрыта только пограничниками.' },
+          { t: 'Перебросить половину резерва с ПВО и дронами, вторую оставить в манёвре', e: { eco: -2, trust: 2, law: 2, sec: 10 }, b: -12, why: 'Грамотный баланс риска. Командующие ворчат, но система устойчива.', good: true },
+          { t: 'Отвести войска на вторую линию, сохранив резерв нетронутым', e: { eco: 0, trust: -12, law: 0, sec: -4 }, b: -4, why: 'Потеряны два города. Военные понимают манёвр, общество — нет.' }
+      ]},
+      { blk: 'Кризис III · Медиа', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Web_Summit_2018_-_Press_Conference_-_Day_2,_November_7_DSC_5326_(45767925171).jpg?width=800', img: IMG.cyber, s: 'Сеть анонимных каналов с миллионной аудиторией массово разгоняет фейк о нехватке воды и мобилизации подростков.', i: 'Ложь распространяется быстрее опровержений.', o: [
+          { t: 'Заблокировать мессенджер по всей стране', e: { eco: -6, trust: -14, law: -14, sec: 4 }, b: -4, why: 'Каналы пересели на VPN, а вы получили репутацию цензора.' },
+          { t: 'Запустить круглосуточные брифинги с регионами, открытую карту запасов и точечные уголовные дела за панику', e: { eco: 0, trust: 8, law: 6, sec: 6 }, b: -5, why: 'Факты и персональная ответственность работают лучше ковровых запретов.', good: true },
+          { t: 'Создать государственную «фабрику встречных вбросов»', e: { eco: 0, trust: -8, law: -8, sec: 0 }, b: -8, why: 'Когда ложь раскрывается, граждане перестают верить вообще всем.' }
+      ]},
+      { blk: 'Кризис III · Экономика', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Moscow_Oil_Refinery,_2012_03.jpg?width=800', img: IMG.energy, s: 'Мировые цены на топливо взлетели. На АЗС бензин подорожал на 35% за месяц.', i: 'Топливо в цене каждого хлеба в магазине.', o: [
+          { t: 'Заморозить цены на АЗС административным указом', e: { eco: -14, trust: 8, law: -6, sec: -4 }, b: 0, why: 'Дешёвый бензин исчез с заправок через четыре дня. Появился чёрный рынок.' },
+          { t: 'Временно снизить акциз и дать адресные субсидии перевозчикам и аграриям', e: { eco: 6, trust: 4, law: 6, sec: 2 }, b: -12, why: 'Бюджет недополучил налоги, но заправки не опустели и цены притормозили.', good: true },
+          { t: 'Ничего не менять — «рынок сам отрегулирует спрос»', e: { eco: 4, trust: -14, law: 2, sec: -2 }, b: 4, why: 'Логистика встала, продукты подорожали вдвое, перевозчики бастуют.' }
+      ]},
+      { blk: 'Кризис III · Право', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/10_-_hands_shaking_with_euro_bank_notes_inside_handshake_-_royalty_free,_without_copyright,_public_domain_photo_image_01.JPG?width=800', img: IMG.corruption, s: 'Крупнейший налогоплательщик страны пойман на выводе капитала в офшоры. Он угрожает закрыть 4 завода при аресте счетов.', i: '18 тысяч рабочих мест против верховенства права.', o: [
+          { t: 'Закрыть дело за «добровольный взнос в фонд обороны»', e: { eco: 4, trust: -12, law: -16, sec: 2 }, b: 10, why: 'Индульгенция куплена. Все поняли, что закон продаётся.' },
+          { t: 'Не блокировать операционные счета заводов, но арестовать личные активы владельца и доначислить налог', e: { eco: 4, trust: 8, law: 10, sec: 2 }, b: 8, why: 'Заводы работают, рабочие не пострадали, олигарх заплатил по закону.', good: true },
+          { t: 'Жёстко арестовать все счета компании до суда', e: { eco: -14, trust: -4, law: 6, sec: -4 }, b: -6, why: 'Заводы встали на следующий день. Рабочие обвинили государство, а не владельца.' }
+      ]},
+      { blk: 'Кризис III · Дипломатия', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/United-nations.jpg?width=800', img: IMG.diplomacy, s: 'Международные доноры готовы дать $15 млрд на восстановление, но требуют допустить их аудиторов ко всем госкомпаниям.', i: 'Суверенитет управления против денег на выживание.', o: [
+          { t: 'Отказаться от условий и искать дорогие займы внутри страны', e: { eco: -12, trust: 2, law: -2, sec: -4 }, b: -10, why: 'Гордо, но денег не хватило даже на базовые ремонты.' },
+          { t: 'Создать совместные наблюдательные советы с правом вето независимых аудиторов', e: { eco: 10, trust: 4, law: 10, sec: 2 }, b: 18, why: 'Местные кланы в бешенстве, зато деньги пришли и коррупция упала.', good: true },
+          { t: 'Подписать согласие, но тихо саботировать доступ аудиторов', e: { eco: -6, trust: -10, law: -12, sec: -2 }, b: 4, why: 'Первый транш прошёл, второй заморозили со скандалом на весь мир.' }
+      ]},
+      { blk: 'Кризис III · Регионы', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Helicopter_rescuing_people_from_flood_in_Petone.jpg?width=800', img: IMG.flood, s: 'Техногенная авария на химзаводе в густонаселённом районе. Губернатор просит не объявлять эвакуацию, чтобы «не сеять панику».', i: 'Скрытая угроза всегда убивает доверие сильнее самой аварии.', o: [
+          { t: 'Поверить губернатору и ограничиться замерами без огласки', e: { eco: 2, trust: -18, law: -10, sec: -12 }, b: 0, why: 'Через 6 часов облако накрыло школы. Катастрофа и отставка.' },
+          { t: 'Немедленно объявить эвакуацию, отстранить губернатора и открыть онлайн-мониторинг', e: { eco: -6, trust: 10, law: 8, sec: 10 }, b: -12, why: 'Дорого и шумно, но люди живы, а паника быстро спала.', good: true },
+          { t: 'Сказать, что «угрозы нет», но тайно вывезти семьи чиновников', e: { eco: -2, trust: -22, law: -14, sec: -10 }, b: -4, why: 'Фотографии кортежей в сети через час. Это политическая смерть.' }
+      ]},
+      { blk: 'Кризис III · Кадры', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/University_Students.jpg?width=800', img: IMG.economy, s: 'В госаппарате кадровый голод: толковые менеджеры уходят в бизнес из-за низких зарплат и постоянных проверок.', i: 'Дешёвый чиновник обходится государству дороже всего.', o: [
+          { t: 'Поднять зарплаты ключевым технократам до рыночных и ввести жёсткие KPI', e: { eco: 8, trust: -8, law: 8, sec: 4 }, b: -6, why: 'Пресса шумит про «золотые оклады», но ведомства наконец заработали.', good: true },
+          { t: 'Обязать выпускников вузов отрабатывать 5 лет на госслужбе', e: { eco: -8, trust: -10, law: -6, sec: 0 }, b: 0, why: 'Вы получили тысячи немотивированных клерков, ищущих способ уволиться.' },
+          { t: 'Сократить аппарат на 40%, оставив прежние оклады', e: { eco: 2, trust: 4, law: -4, sec: -8 }, b: 4, why: 'Ушли лучшие, остались те, кто кормится не с зарплаты.' }
+      ]},
+      { blk: 'Кризис III · Выборы', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Parlsquareprotests.jpg?width=800', img: IMG.protest, s: 'Ваш главный оппонент набрал 42% по опросам. Спецслужбы принесли компромат на его команду, полученный незаконной прослушкой.', i: 'Грязное оружие стреляет в обе стороны.', o: [
+          { t: 'Слить прослушку в прессу накануне дебатов', e: { eco: 0, trust: -12, law: -16, sec: -4 }, b: 0, why: 'Оппонент пострадал, но половина избирателей сочла вас автором полицейского государства.' },
+          { t: 'Уничтожить материалы и наказать инициаторов незаконной прослушки', e: { eco: 0, trust: 8, law: 12, sec: 2 }, b: 0, why: 'Выборы будут честнее и сложнее, но государство не превратилось в охранку.', good: true },
+          { t: 'Передать материалы оппоненту за кулисами в обмен на лояльность', e: { eco: 0, trust: -8, law: -12, sec: 0 }, b: 0, why: 'Сделка шантажистов. Теперь вы оба в одной связке до первого слива.' }
+      ]},
+      { blk: 'Кризис III · Итог', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/The_Chamber,_Swedish_Parliament.jpg?width=800', img: IMG.parliament, s: 'Срок полномочий заканчивается. Экономика держится, но реформы болезненны. На что поставить в последнем году?', i: 'Финишная прямая отделяет политика от государственного деятеля.', o: [
+          { t: 'Заморозить тарифы и раздать предвыборные выплаты из резерва', e: { eco: -14, trust: 12, law: -2, sec: -4 }, b: -20, why: 'Вы выиграете заголовки сегодня и оставите пустую казну завтра.' },
+          { t: 'Зафиксировать независимость судов, ЦБ и антикоррупционных органов законом', e: { eco: 6, trust: 4, law: 14, sec: 2 }, b: -4, why: 'Даже если вы уйдёте, правила игры переживут смену власти.', good: true },
+          { t: 'Максимально перетянуть полномочия на администрацию президента', e: { eco: -4, trust: -8, law: -14, sec: 4 }, b: 0, why: 'Ручное управление удобно ровно до тех пор, пока руль не перехватит кто-то другой.' }
+      ]}
+    ]
+  },
+
+  hard: {
+    label: 'Сложный',
+    startStat: 42,
+    startBudget: 70,
+    failLimit: 20,
+    questions: [
+      { blk: 'Хардкор I · Атомная угроза', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Nuclear_Power_Plant_Cattenom.jpg?width=800', img: IMG.nuclear, s: 'Крупнейшая АЭС страны потеряла внешнее питание после удара. Дизель-генераторов хватит на 48 часов, вокруг идут бои.', i: 'Ошибка означает радиационную катастрофу на половину континента.', o: [
+          { t: 'Ввести в зону АЭС штурмовые бригады, чтобы отбить подстанцию любой ценой', e: { eco: -4, trust: -4, law: 0, sec: -12 }, b: -10, why: 'Тяжёлые бои рядом с реакторами едва не привели к пробою хранилища отходов.' },
+          { t: 'Остановить энергоблоки в холодный режим, привлечь МАГАТЭ к коридору ремонта и перебросить мобильные подстанции', e: { eco: -8, trust: 6, law: 6, sec: 8 }, b: -14, why: 'Дефицит электричества вырос, но реакторы спасены и мир увидел вашу ответственность.', good: true },
+          { t: 'Скрыть критичность ситуации от граждан, чтобы не начался массовый исход из городов', e: { eco: 2, trust: -20, law: -12, sec: -8 }, b: 0, why: 'Спутники партнёров всё равно зафиксировали отключение. Доверие обрушено.' },
+          { t: 'Потребовать от персонала станции выжимать мощность из оставшихся турбин', e: { eco: 4, trust: -10, law: -8, sec: -16 }, b: 0, why: 'Сверхнормативный риск на грани Чернобыля. Инженеры отказались выполнять приказ.' }
+      ]},
+      { blk: 'Хардкор I · Банковская паника', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/NYSE_Building.JPG?width=800', img: IMG.bank, s: 'Системный частный банк на грани краха: за утро вкладчики сняли 18% депозитов. Его падение утянет за собой ещё 5 банков.', i: 'У государства в казне не хватит на всех, но промедление убьёт финансовую систему.', o: [
+          { t: 'Национализировать банк за 1 у.е. в выходные, гарантировать вклады физлиц и списать долги акционеров', e: { eco: 6, trust: 6, law: 4, sec: 4 }, b: -18, why: 'Дорого для бюджета, собственники подадут в суд, но паника остановлена за 48 часов.', good: true },
+          { t: 'Выдать банку беззалоговый кредит из эмиссии без смены собственников', e: { eco: -14, trust: -10, law: -8, sec: 0 }, b: -12, why: 'Деньги тут же вывели через связанные фирмы, а банк всё равно рухнул через месяц.' },
+          { t: 'Дать банку обанкротиться по рынку и выплатить лишь минимум из фонда гарантирования', e: { eco: -18, trust: -16, law: 4, sec: -6 }, b: -6, why: 'Эффект домино: через неделю посыпались платежи предприятий и зарплаты.' },
+          { t: 'Заморозить все валютные и срочные депозиты по всей стране на полгода', e: { eco: -12, trust: -18, law: -12, sec: -4 }, b: 0, why: 'Экономика мгновенно ушла в наличный доллар под матрасами.' }
+      ]},
+      { blk: 'Хардкор I · Суверенный дефолт', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/The_Tokyo_Stock_Exchange_-_main_room_3.jpg?width=800', img: IMG.economy, s: 'Через 10 дней выплата $4,5 млрд по внешним евробондам. Денег в резервах едва хватает на импорт оружия и лекарств.', i: 'Технический дефолт отрежет страну от внешних рынков на годы.', o: [
+          { t: 'Заплатить держателям облигаций вовремя, урезав вдвое закупки для тыла и медицины', e: { eco: 4, trust: -16, law: 4, sec: -14 }, b: -24, why: 'Спекулянты довольны, но армия и больницы остались без поставок.' },
+          { t: 'Объявить односторонний отказ от долгов «как несправедливых»', e: { eco: -18, trust: 4, law: -16, sec: -8 }, b: 0, why: 'Активы страны за рубежом арестованы, импорт перешёл на предоплату наличными.' },
+          { t: 'Немедленно собрать комитет кредиторов и договориться о добровольной реструктуризации с мораторием на 4 года', e: { eco: 8, trust: -2, law: 8, sec: 4 }, b: -6, why: 'Рейтинги снизились временно, но деньги остались в стране и скандала нет.', good: true },
+          { t: 'Занять под 28% годовых у сомнительного суверенного фонда дружественной автократии', e: { eco: -10, trust: -8, law: -6, sec: -10 }, b: 14, why: 'Вы выиграли три месяца и попали в политическую кабалу.' }
+      ]},
+      { blk: 'Хардкор I · Разведка и утечка', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Data_center_roof.jpg?width=800', img: IMG.cyber, s: 'В западной прессе всплыли секретные документы вашего Генштаба с оценкой слабых мест ПВО и потерями. Союзники в ярости.', i: 'Утечка явно произошла внутри вашего аппарата безопасности.', o: [
+          { t: 'Объявить всё подделкой врага и отказаться от комментариев', e: { eco: -2, trust: -10, law: -4, sec: -10 }, b: 0, why: 'Партнёры знают, что бумага настоящая, и тихо урезают обмен разведданными.' },
+          { t: 'Срочно сменить протоколы шифрования, начать закрытое следствие и честно проинформировать ключевых союзников', e: { eco: 0, trust: 2, law: 8, sec: 10 }, b: -6, why: 'Удар по самолюбию, но союзники сохранили доверие к вашей контрразведке.', good: true },
+          { t: 'Устроить показательные аресты десятка офицеров и журналистов, опубликовавших слив', e: { eco: -4, trust: -14, law: -18, sec: -4 }, b: 0, why: 'Мировая пресса гудит о репрессиях, а настоящий крот остался на месте.' },
+          { t: 'Сместить начальника разведки, свалив всю вину на него публично', e: { eco: 0, trust: -6, law: -4, sec: -12 }, b: 0, why: 'Обезглавленная разведка потеряла управляемость на два критических месяца.' }
+      ]},
+      { blk: 'Хардкор I · Конфликт с Генштабом', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/UA_Leopard_2A6_04.jpg?width=800', img: IMG.war, s: 'Популярный командующий армией публично раскритиковал ваше правительство за срыв поставок и обрёл поддержку 65% граждан.', i: 'В коридорах власти шепчутся о политических амбициях генерала.', o: [
+          { t: 'Немедленно отправить генерала в отставку и обвинить в некомпетентности', e: { eco: 0, trust: -18, law: -4, sec: -12 }, b: 0, why: 'Армия деморализована, общество считает вас ревнивым политиком, а генерал стал лидером оппозиции.' },
+          { t: 'Разделить полномочия: ввести регулярный аудит тыла с участием военных, но чётко зафиксировать гражданский контроль', e: { eco: 2, trust: 4, law: 8, sec: 8 }, b: -6, why: 'Хрупкое равновесие: поставки ускорились, армия осталась вне политики.', good: true },
+          { t: 'Выделить генералу отдельный бюджет в обход Минфина в обмен на лояльность', e: { eco: -12, trust: 2, law: -12, sec: 4 }, b: -16, why: 'Вы создали армию как государство в государстве. Следующий ультиматум будет жёстче.' },
+          { t: 'Запретить военным любые публичные выступления без визы вашей пресс-службы', e: { eco: 0, trust: -10, law: -10, sec: -6 }, b: 0, why: 'Военные начали говорить через анонимные паблики, и контролировать это стало невозможно.' }
+      ]},
+      { blk: 'Хардкор II · Теневая экономика', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Euro_Banknotes.jpg?width=800', img: IMG.bank, s: 'Инфляция достигла 42% годовых. Торговля и зарплаты массово уходят в наличную иностранную валюту и криптовалюту.', i: 'Государство теряет налоговую базу быстрее, чем успевает считать.', o: [
+          { t: 'Запретить оборот наличной валюты и ввести уголовные сроки за расчёты в долларах', e: { eco: -16, trust: -14, law: -12, sec: -4 }, b: 0, why: 'Чёрный рынок расцвёл, курс на улице удвоился за две недели.' },
+          { t: 'Разрешить легальные валютные счета без ограничений, поднять учётную ставку и привязать тарифы к индексу', e: { eco: 10, trust: 2, law: 6, sec: 2 }, b: -8, why: 'Бизнес вернулся из тени, инфляция начала тормозить ценой дорогого кредита.', good: true },
+          { t: 'Провести принудительную деноминацию и обмен купюр в 72 часа', e: { eco: -14, trust: -20, law: -14, sec: -8 }, b: 6, why: 'Социальный взрыв и полный паралич расчётов по всей стране.' },
+          { t: 'Снизить все налоги вдвое, надеясь «вывести всех в белую»', e: { eco: -10, trust: 8, law: 0, sec: -6 }, b: -20, why: 'Доходы казны рухнули мгновенно, а налоги платят не быстрее, чем раньше.' }
+      ]},
+      { blk: 'Хардкор II · Заложники', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Helicopter_rescuing_people_from_flood_in_Petone.jpg?width=800', img: IMG.war, s: 'Диверсионная группа захватила важную дамбу и требует освободить 40 осуждённых боевиков и открыть им коридор, иначе откроют шлюзы.', i: 'Ниже по течению — 120 тысяч жителей. На решение 3 часа.', o: [
+          { t: 'Выполнить все требования немедленно ради спасения людей', e: { eco: -4, trust: -8, law: -12, sec: -16 }, b: 0, why: 'Люди спасены, но прецедент создан: через месяц захватили ещё два объекта.' },
+          { t: 'Провести лобовой штурм без переговоров', e: { eco: -10, trust: -14, law: 0, sec: -12 }, b: -8, why: 'Шлюзы успели подорвать частично, затопив три района.' },
+          { t: 'Затянуть переговоры, параллельно эвакуировать нижние районы, сбросить воду на безопасных узлах и готовить точечный спецназ', e: { eco: -4, trust: 8, law: 6, sec: 12 }, b: -10, why: 'Холодная выдержка спасла и жизни, и принцип неотвратимости.', good: true },
+          { t: 'Отключить связь в районе дамбы и пригрозить семьям захватчиков', e: { eco: 0, trust: -12, law: -18, sec: -6 }, b: 0, why: 'Захватчики озверели, а правозащитники и союзники в шоке от ваших методов.' }
+      ]},
+      { blk: 'Хардкор II · Конституционный клинч', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/House_of_Commons_Chamber_1.png?width=800', img: IMG.parliament, s: 'Парламентское большинство проголосовало за закон, лишающий вас права назначать глав силовых ведомств, и преодолело ваше вето.', i: 'Силовики спрашивают, чьим приказам им теперь подчиняться.', o: [
+          { t: 'Объявить парламент «подрывным» и ввести прямое президентское правление через указ', e: { eco: -8, trust: -12, law: -22, sec: -8 }, b: 0, why: 'Настоящая попытка переворота. Регионы и суды не признают ваши указы.' },
+          { t: 'Подчиниться закону, но оспорить отдельные нормы в Конституционном суде без давления на ведомства', e: { eco: 4, trust: 6, law: 14, sec: 2 }, b: 0, why: 'Вы потеряли часть рычагов, но сохранили конституционный строй в самый опасный час.', good: true },
+          { t: 'Тайно собрать лояльных силовиков и заблокировать здание парламента «на проверку минирования»', e: { eco: -6, trust: -16, law: -18, sec: -10 }, b: 0, why: 'Дёшево и позорно. Улица вышла защищать парламент.' },
+          { t: 'Срочно перевести ключевые управления в подчинение Совбезу, обойдя закон', e: { eco: -2, trust: -8, law: -12, sec: 2 }, b: 0, why: 'Управленческий хаос: два параллельных центра приказов в разгар кризиса.' }
+      ]},
+      { blk: 'Хардкор II · Санкции и союзник', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Cargo_Ship_Puerto_Cortes.jpg?width=800', img: IMG.diplomacy, s: 'Разведка выяснила: ваш стратегический союзник поставляет электронику двойного назначения вашему противнику через фирмы-посредники.', i: 'Без военной помощи этого союзника вы не продержитесь и квартала.', o: [
+          { t: 'Публично обвинить союзника с трибуны в предательстве', e: { eco: -10, trust: 8, law: 4, sec: -18 }, b: -10, why: 'Моральная победа на один день — и остановка поставок ракет на полгода.' },
+          { t: 'Закрыть глаза, пока идут поставки вам', e: { eco: 0, trust: -12, law: -6, sec: -8 }, b: 6, why: 'Противник продолжает получать компоненты для дронов, которыми бьют по вашим городам.' },
+          { t: 'Передать досье по закрытым каналам партнёрам по коалиции и договориться о санкциях именно на фирмы-прокладки', e: { eco: 2, trust: 2, law: 8, sec: 10 }, b: 0, why: 'Ювелирная дипломатия: канал поставок перекрыт без публичной ссоры.', good: true },
+          { t: 'Арестовать торговые суда союзника в своих портах', e: { eco: -14, trust: 2, law: -10, sec: -14 }, b: -4, why: 'Вы превратили сложного партнёра в открытого врага.' }
+      ]},
+      { blk: 'Хардкор II · Военное положение и выборы', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/The_Chamber,_Swedish_Parliament.jpg?width=800', img: IMG.law, s: 'Срок полномочий истёк, но 20% территории в зоне боевых действий, а миллионы граждан за границей. Оппозиция и часть партнёров требуют выборов.', i: 'Выборы под обстрелами нелегитимны, их отмена — повод обвинить вас в узурпации.', o: [
+          { t: 'Провести выборы немедленно любой ценой, включая онлайн-голосование без аудита', e: { eco: -6, trust: -12, law: -14, sec: -8 }, b: -15, why: 'Результаты не признали ни проигравшие, ни международные наблюдатели.' },
+          { t: 'Продлить полномочия бессрочно, запретив оппозиционные партии на время войны', e: { eco: -4, trust: -16, law: -20, sec: 2 }, b: 0, why: 'Консолидация превратилась в автократию. Помощь демократических стран тает.' },
+          { t: 'Заключить с оппозицией конституционный пакт: правительство нацспасения и чёткие критерии даты выборов', e: { eco: 4, trust: 10, law: 12, sec: 6 }, b: -4, why: 'Вы поделились властью ради легитимности государства. Высший пилотаж.', good: true },
+          { t: 'Вынести на плебисцит вопрос о доверии только одному президенту', e: { eco: -4, trust: -6, law: -12, sec: -4 }, b: -10, why: 'Плебисцит в духе XIX века окончательно расколол общество.' }
+      ]},
+      { blk: 'Хардкор III · Медиакартель', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Web_Summit_2018_-_Press_Conference_-_Day_2,_November_7_DSC_5326_(45767925171).jpg?width=800', img: IMG.corruption, s: 'Три крупнейших телеканала, принадлежащих одному олигарху, запустили круглосуточную кампанию за вашу отставку перед голосованием за бюджет.', i: 'Олигарх предлагает сделку: тишина в эфире в обмен на списание долгов его энергокомпаний.', o: [
+          { t: 'Принять сделку и списать долги тихо через постановление Кабмина', e: { eco: -14, trust: -10, law: -16, sec: 0 }, b: -12, why: 'Вы купили три месяца спокойного эфира и стали заложником телемагната.' },
+          { t: 'Отозвать лицензии у каналов за «угрозу нацбезопасности» одним днём', e: { eco: -4, trust: -12, law: -18, sec: 4 }, b: 0, why: 'Теперь даже ваши сторонники говорят о цензуре, а суды завалены исками.' },
+          { t: 'Публично раскрыть факт шантажа, взыскать долги через суд и поддержать независимое общественное вещание', e: { eco: 6, trust: 8, law: 10, sec: 2 }, b: 6, why: 'Тяжёлые две недели под огнём критики, но медиашантаж сломан законно.', good: true },
+          { t: 'Национализировать каналы и объединить их в единый государственный телемарафон', e: { eco: -6, trust: -14, law: -12, sec: 4 }, b: -10, why: 'Зрители массово ушли в соцсети, а бюджет платит за пропаганду.' }
+      ]},
+      { blk: 'Хардкор III · Кибератака на ж/д и связь', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Central_Railway_Building_-_CRB.jpg?width=800', img: IMG.cyber, s: 'Одновременно легли мобильная связь в прифронтовых регионах и диспетчерская сеть железной дороги. Враг готовит наступление через 6 часов.', i: 'Хаос в управлении опаснее самого удара.', o: [
+          { t: 'Перевести поезда на ручную телефонную блокировку и задействовать спутниковые терминалы с приоритетом только для армии', e: { eco: -4, trust: 2, law: 4, sec: 14 }, b: -10, why: 'Скорость упала вдвое, гражданские без связи, но эшелоны дошли без единого крушения.', good: true },
+          { t: 'Приказать пустить составы вслепую на максимальной скорости', e: { eco: -12, trust: -10, law: -4, sec: -16 }, b: -8, why: 'Два столкновения на узловых станциях заблокировали ветку на трое суток.' },
+          { t: 'Остановить всё движение на 24 часа до полной переустановки серверов', e: { eco: -8, trust: -4, law: 2, sec: -14 }, b: -4, why: 'Серверы чисты, но войска на передовой остались без подкрепления в час атаки.' },
+          { t: 'Ввести комендантский час по всей стране, отключив гражданский интернет', e: { eco: -14, trust: -16, law: -12, sec: -2 }, b: 0, why: 'Паралич экономики и паника там, где боевых действий даже не было.' }
+      ]},
+      { blk: 'Хардкор III · Тайные переговоры', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/United_Nations_HQ.jpg?width=800', img: IMG.diplomacy, s: 'Посредник передал вам черновик перемирия: огонь прекращается завтра, но вопрос спорных территорий замораживается без гарантий на 15 лет.', i: 'Армия истощена, но общество требует полной справедливости.', o: [
+          { t: 'Тайно парафировать документ и поставить страну перед фактом', e: { eco: 4, trust: -22, law: -14, sec: -6 }, b: 6, why: 'Утечка вызвала штурм правительственного квартала. Мир без доверия не держится.' },
+          { t: 'Отвергнуть с порога, публично разорвав канал связи с посредником', e: { eco: -8, trust: 8, law: 2, sec: -10 }, b: -12, why: 'Громкие аплодисменты сегодня — и потеря окна для обмена пленными и передышки.' },
+          { t: 'Вынести рамку условий на закрытые консультации с парламентом и союзниками, потребовав реальных гарантий безопасности', e: { eco: 2, trust: 4, law: 10, sec: 8 }, b: 0, why: 'Трудная позиция без иллюзий: вы не сдались и не захлопнули дверь.', good: true },
+          { t: 'Согласиться публично, но сразу начать готовить нарушение перемирия', e: { eco: -4, trust: -12, law: -16, sec: -12 }, b: -6, why: 'Худшее из двух миров: вы потеряли союзников и не получили мира.' }
+      ]},
+      { blk: 'Хардкор III · Муниципальный бунт', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Parlsquareprotests.jpg?width=800', img: IMG.protest, s: 'Мэры пяти крупнейших городов объединились и отказываются перечислять местные налоги в центр, требуя вернуть деньги на ПВО и укрытия.', i: 'Налоговый сепаратизм в военное время заразителен.', o: [
+          { t: 'Сместить мэров и ввести военные администрации в мегаполисах', e: { eco: -4, trust: -18, law: -16, sec: -4 }, b: 4, why: 'Местное самоуправление уничтожено, в городах забастовки коммунальщиков.' },
+          { t: 'Уступить всё и оставить налоги на местах', e: { eco: -14, trust: 6, law: -4, sec: -10 }, b: -20, why: 'Федеральный бюджет пуст, зарплаты военным платить нечем.' },
+          { t: 'Создать целевой софинансируемый фонд ПВО/укрытий с прозрачной долей городов', e: { eco: 4, trust: 8, law: 8, sec: 8 }, b: -10, why: 'Центр сохранил фискальное единство, мэры получили защиту своих городов.', good: true },
+          { t: 'Заблокировать казначейские счета этих городов до капитуляции мэров', e: { eco: -10, trust: -14, law: -6, sec: -8 }, b: 0, why: 'Встали больницы и транспорт. Виновным стал президент, а не мэры.' }
+      ]},
+      { blk: 'Хардкор III · Демография и мобилизация', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/University_Students.jpg?width=800', img: IMG.economy, s: 'Оборонные заводы задыхаются от нехватки инженеров, но военкоматы забирают с предприятий последних специалистов.', i: 'Армия без тыла держится ровно до последнего снаряда.', o: [
+          { t: 'Отменить бронь для всех предприятий ради равной мобилизации', e: { eco: -18, trust: 4, law: 2, sec: -12 }, b: -8, why: 'Через два месяца производство дронов и ремонт техники встали.' },
+          { t: 'Выдать платную бронь всем, кто зарабатывает выше 3 средних зарплат', e: { eco: 8, trust: -20, law: -10, sec: -4 }, b: 10, why: '«Война для бедных» — этот лозунг снёс рейтинг и вызвал массовое уклонение.' },
+          { t: 'Ввести строгую критическую бронь по реальным оборонным контрактам и переобучать резерв', e: { eco: 8, trust: 2, law: 8, sec: 10 }, b: -8, why: 'Непопулярно у отдельных лоббистов, но и заводы работают, и ротация идёт.', good: true },
+          { t: 'Передать распределение брони в ручной режим администрации президента', e: { eco: -8, trust: -12, law: -16, sec: -4 }, b: 0, why: 'Очередь из просителей в приёмной и новый рынок взяток за сутки.' }
+      ]},
+      { blk: 'Хардкор III · Гуманитарная катастрофа', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hospital_ward.jpg?width=800', img: IMG.flood, s: 'В прифронтовых регионах вспышка инфекции из-за разрушенных водопроводов. Импортных вакцин хватит только на 20% населения.', i: 'Кого спасать первым, когда на всех не хватает.', o: [
+          { t: 'Направить все вакцины в столицу и ключевые промышленные центры', e: { eco: 4, trust: -20, law: -12, sec: -6 }, b: 0, why: 'Моральный крах. Прифронтовые области почувствовали себя брошенными.' },
+          { t: 'Распределить поровну по капле в каждый регион', e: { eco: -6, trust: -6, law: 2, sec: -12 }, b: 0, why: 'Эпидемический порог не остановлен нигде. Вспышка перекинулась на весь тыл.' },
+          { t: 'Отдать приоритет очагам заражения, медикам и армии + срочный заказ экстренной партии и полевые фильтры воды', e: { eco: -4, trust: 10, law: 8, sec: 10 }, b: -16, why: 'Единственно рабочая эпидемиология. Потребовала денег, но остановила мор.', good: true },
+          { t: 'Ввести жёсткий карантин с блокпостами вокруг очагов без эвакуации', e: { eco: -8, trust: -16, law: -14, sec: -8 }, b: -4, why: 'Люди в отчаянии прорывали кордоны. Эпидемия пошла по дорогам.' }
+      ]},
+      { blk: 'Хардкор III · Внешний долг и активы', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Switchyard_of_electric_substation_750kV.png?width=800', img: IMG.energy, s: 'Иностранный концерн требует $800 млн компенсации в международном арбитраже за ваши экстренные решения в энергетике. Решение суда на носу.', i: 'Проигрыш означает арест зарубежного имущества страны.', o: [
+          { t: 'Признать, что национальная безопасность выше коммерческого арбитража, и не платить никогда', e: { eco: -14, trust: 6, law: -16, sec: 0 }, b: 0, why: 'Иностранные страховщики прекратили страховать грузы в ваши порты.' },
+          { t: 'Подкупить юристов и затянуть процесс фиктивными встречными исками', e: { eco: -6, trust: -8, law: -12, sec: 0 }, b: -8, why: 'Штрафы и проценты накапали сверху, репутация в судах обнулена.' },
+          { t: 'Заключить мировое соглашение: долгий налоговый зачёт и участие концерна в восстановлении сетей', e: { eco: 8, trust: 2, law: 10, sec: 4 }, b: -6, why: 'Вы не отдали живые деньги из бюджета и удержали инвестора в стране.', good: true },
+          { t: 'Заплатить полную сумму живыми деньгами из резерва нацбезопасности', e: { eco: 2, trust: -12, law: 6, sec: -10 }, b: -24, why: 'Безупречно юридически, но армия потеряла квартальный запас боеприпасов.' }
+      ]},
+      { blk: 'Хардкор III · Наследие', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Courtroom_One_Gavel_-_Flickr_-_Joe_Gratz.jpg?width=800', img: IMG.law, s: 'Финальное решение: перед вами два документа. Первый даёт вам чрезвычайные полномочия ещё на 5 лет «до полного восстановления». Второй — запускает передачу власти новому поколению институтов.', i: 'История не прощает тех, кто путает себя с государством.', o: [
+          { t: 'Подписать чрезвычайные полномочия — «без меня всё рухнет»', e: { eco: -4, trust: -16, law: -20, sec: 4 }, b: 0, why: 'Классическая ловушка сильного лидера. Впереди застой и новый кризис.' },
+          { t: 'Уйти немедленно в отставку среди ночи, бросив штурвал', e: { eco: -10, trust: -12, law: 2, sec: -14 }, b: 0, why: 'Бегство в трудный час — не демократия, а безответственность.' },
+          { t: 'Передать полномочия по графику, предварительно закрепив независимые суды, аудит и сменяемость власти', e: { eco: 8, trust: 14, law: 16, sec: 4 }, b: -4, why: 'Редчайший экзамен сдан: вы уходите, а государство остаётся сильнее, чем было.', good: true },
+          { t: 'Назначить «преемника» и остаться теневым куратором над силовиками', e: { eco: -4, trust: -10, law: -14, sec: -2 }, b: 0, why: 'Двоевластие всегда заканчивается войной кланов в течение двух лет.' }
+      ]}
+    ]
+  }
+};
+
+function clamp(v) { return Math.max(0, Math.min(100, v)); }
+function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
+
+document.querySelectorAll('.mode-card').forEach(function(card) {
+  card.addEventListener('click', function() {
+    document.querySelectorAll('.mode-card').forEach(function(c) { c.classList.remove('sel'); });
+    card.classList.add('sel');
+    currentMode = card.getAttribute('data-mode');
+  });
+});
+
+function getCfg() { return LEVELS[currentMode]; }
+
+function renderBars() {
+  const cfg = getCfg();
+  const c = document.getElementById('bars'); c.textContent = '';
+  for (let i = 0; i < AX.length; i++) {
+    const a = AX[i], bar = el('div', 'bar'), head = el('div', 'bar-head');
+    head.appendChild(el('span', '', a.n)); head.appendChild(el('span', '', S[a.k] + '%'));
+    const track = el('div', 'track'), fill = el('div', 'fill');
+    fill.style.width = S[a.k] + '%';
+    fill.style.background = S[a.k] < cfg.failLimit + 10 ? 'var(--bad)' : (S[a.k] > 75 ? 'var(--ok)' : a.c);
+    track.appendChild(fill); bar.appendChild(head); bar.appendChild(track); c.appendChild(bar);
+  }
+  document.getElementById('budget').textContent = budget;
+}
+
+function renderQ() {
+  renderBars();
+  const cfg = getCfg(), Q = cfg.questions, q = Q[idx];
+  document.getElementById('lvlBadge').textContent = cfg.label;
+  document.getElementById('prog').textContent = 'Вопрос ' + (idx + 1) + ' / ' + Q.length;
+  document.getElementById('blockName').textContent = q.blk;
+  document.getElementById('errMsg').textContent = '';
+
+  const imgBox = document.getElementById('imgBox');
+  const imgEl = document.getElementById('qImage');
+  if (q.url || q.img) {
+    imgEl.referrerPolicy = 'no-referrer';
+    imgEl.alt = q.blk;
+    imgEl.onerror = function() {
+      if (this.dataset.fb) return;
+      this.dataset.fb = '1';
+      this.src = q.img || IMG.law;
+    };
+    delete imgEl.dataset.fb;
+    imgEl.src = q.url || q.img;
+    imgBox.classList.remove('hide');
+  } else {
+    imgBox.classList.add('hide');
+  }
+
+  const sit = document.getElementById('sit'); sit.textContent = '';
+  sit.appendChild(el('div', '', q.s)); sit.appendChild(el('div', 'sit-hint', q.i));
+  const opts = document.getElementById('opts'); opts.textContent = '';
+  for (let i = 0; i < q.o.length; i++) {
+    const opt = q.o[i], lbl = el('label'), inp = el('input');
+    inp.type = 'radio'; inp.name = 'ans'; inp.value = i;
+    lbl.appendChild(inp); lbl.appendChild(document.createTextNode(opt.t));
+    lbl.addEventListener('click', function() {
+      const all = opts.querySelectorAll('label');
+      for (let j = 0; j < all.length; j++) all[j].classList.remove('sel');
+      lbl.classList.add('sel'); inp.checked = true;
+      document.getElementById('errMsg').textContent = '';
+    });
+    opts.appendChild(lbl);
+  }
+}
+
+function checkGameOver() {
+  const lim = getCfg().failLimit;
+  if (S.trust < lim) return 'Вас свергли. Доверие народа упало ниже критической отметки (' + lim + '%).';
+  if (S.sec < lim) return 'Страна рухнула. Безопасность упала ниже критической отметки (' + lim + '%).';
+  if (S.law < lim) return 'Государство скатилось в произвол. Право упало ниже критической отметки (' + lim + '%).';
+  if (S.eco < lim) return 'Экономика рухнула. Голод, дефолт и гиперинфляция (ниже ' + lim + '%).';
+  return null;
+}
+
+function finish(gameOverReason = null) {
+  const cfg = getCfg();
+  document.getElementById('game').classList.add('hide');
+  document.getElementById('end').classList.remove('hide');
+
+  if (gameOverReason) {
+    document.getElementById('finalScore').textContent = '0 / 100';
+    document.getElementById('finalTitle').innerHTML = '<span class="gameover">GAME OVER · ' + cfg.label.toUpperCase() + '</span>';
+    document.getElementById('finalDesc').textContent = gameOverReason;
+  } else {
+    const avg = Math.round((S.eco + S.sec + S.trust + S.law) / 4);
+    const bonus = currentMode === 'hard' ? 10 : (currentMode === 'medium' ? 5 : 0);
+    const budgetMod = budget > 0 ? Math.min(15, Math.round(budget / 10)) : -15;
+    const score = clamp(avg + budgetMod + bonus);
+    document.getElementById('finalScore').textContent = score + ' / 100';
+
+    let title = 'Политическая катастрофа', desc = 'Бюджет пуст, институты расшатаны, доверие на пределе. Экзамен провален.';
+    if (score >= 78) { title = 'Государственный деятель (' + cfg.label + ')'; desc = 'Вы удержали баланс между институтами, экономикой и безопасностью. Экзаменатор молча закрыл блокнот и пожал вам руку.'; }
+    else if (score >= 58) { title = 'Кризис-менеджер (' + cfg.label + ')'; desc = 'Страна устояла, но заплатила высокую цену. Вас будут уважать историки и жёстко критиковать современники.'; }
+    else if (score >= 38) { title = 'Популист на ручном управлении'; desc = 'Вы тушили пожары бензином, но красиво выступали перед камерами. Следующему правителю придётся разгребать последствия.'; }
+
+    document.getElementById('finalTitle').textContent = title;
+    document.getElementById('finalDesc').textContent = desc + ' (Остаток бюджета: ' + budget + ' млрд)';
+  }
+
+  const axes = document.getElementById('axes'); axes.textContent = '';
+  for (let i = 0; i < AX.length; i++) {
+    const a = AX[i], axis = el('div', 'axis'), row = el('div', 'row');
+    row.appendChild(el('span', '', a.n)); row.appendChild(el('b', '', S[a.k] + '%'));
+    const track = el('div', 'track'), fill = el('div', 'fill');
+    fill.style.width = S[a.k] + '%';
+    fill.style.background = S[a.k] < cfg.failLimit + 10 ? 'var(--bad)' : (S[a.k] > 75 ? 'var(--ok)' : a.c);
+    track.appendChild(fill); axis.appendChild(row); axis.appendChild(track); axes.appendChild(axis);
+  }
+
+  const rev = document.getElementById('review'); rev.textContent = '';
+  for (let i = 0; i < log.length; i++) {
+    const item = log[i], box = el('div', 'rev ' + (item.good ? 'good' : 'bad'));
+    box.appendChild(el('div', 'q', (i + 1) + '. ' + item.q));
+    const cl = el('div'); cl.appendChild(el('b', '', 'Ваш выбор: ')); cl.appendChild(document.createTextNode(item.t));
+    box.appendChild(cl); box.appendChild(el('div', 'why', item.why)); rev.appendChild(box);
+  }
+}
+
+document.getElementById('btnStart').addEventListener('click', function() {
+  const cfg = getCfg();
+  S.eco = cfg.startStat; S.sec = cfg.startStat; S.trust = cfg.startStat; S.law = cfg.startStat;
+  budget = cfg.startBudget;
+  idx = 0;
+  log.length = 0;
+  document.getElementById('start').classList.add('hide');
+  document.getElementById('end').classList.add('hide');
+  document.getElementById('game').classList.remove('hide');
+  renderQ();
+});
+
+document.getElementById('btnSubmit').addEventListener('click', function() {
+  const checked = document.querySelector('input[name="ans"]:checked');
+  if (!checked) {
+    document.getElementById('errMsg').textContent = 'Выберите один из вариантов ответа.';
+    return;
+  }
+  const Q = getCfg().questions, q = Q[idx], choice = q.o[parseInt(checked.value, 10)];
+  for (let k in choice.e) S[k] = clamp(S[k] + choice.e[k]);
+  budget += (choice.b || 0);
+  log.push({ q: q.s, t: choice.t, why: choice.why, good: !!choice.good });
+  idx++;
+
+  const over = checkGameOver();
+  if (over) { finish(over); return; }
+
+  if (idx < Q.length) renderQ(); else finish();
+});
+
+document.getElementById('btnRestart').addEventListener('click', function() {
+  document.getElementById('end').classList.add('hide');
+  document.getElementById('game').classList.add('hide');
+  document.getElementById('start').classList.remove('hide');
+});
+</script>
+</body>
+</html>
