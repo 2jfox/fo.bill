@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Экзамен на политика: Три уровня</title>
+    <meta name="description"
+        content="Политический симулятор принятия решений: лёгкий, средний и хардкорный уровень для профессионалов." />
+    <meta property="og:title" content="Экзамен на политика: Три уровня" />
+    <meta property="og:description"
+        content="Политический симулятор принятия решений: лёгкий, средний и хардкорный уровень для профессионалов." />
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --card: #14141f;
+            --acc: #e94560;
+            --dim: #8a8aa3;
+            --ok: #3ddc84;
+            --bad: #ff5c5c;
+            --warn: #ffb347;
+            --text: #f0f0f5;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .wrap {
+            max-width: 700px;
+            width: 100%;
+            padding: 16px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid #252535;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin: 0 0 8px;
+            color: var(--acc);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .sub {
+            font-size: 13px;
+            color: var(--dim);
+            margin-bottom: 18px;
+            font-weight: 500;
+        }
+
+        .mode-list {
+            display: grid;
+            gap: 10px;
+            margin: 18px 0 8px;
+        }
+
+        .mode-card {
+            background: #0d0d17;
+            border: 1px solid #2a2a3d;
+            border-radius: 12px;
+            padding: 14px 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .mode-card:hover {
+            border-color: var(--acc);
+            background: #121220;
+        }
+
+        .mode-card.sel {
+            border-color: var(--acc);
+            background: #1a1522;
+            box-shadow: 0 0 14px rgba(233, 69, 96, 0.22);
+        }
+
+        .mode-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .mode-name {
+            font-size: 15px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .mode-tag {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tag-easy {
+            background: rgba(61, 220, 132, 0.14);
+            color: var(--ok);
+        }
+
+        .tag-med {
+            background: rgba(255, 179, 71, 0.16);
+            color: var(--warn);
+        }
+
+        .tag-hard {
+            background: rgba(233, 69, 96, 0.18);
+            color: var(--acc);
+        }
+
+        .mode-desc {
+            font-size: 13px;
+            color: #b8b8cc;
+            line-height: 1.45;
+        }
+
+        .mode-stats {
+            font-size: 11px;
+            color: var(--dim);
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        .bars {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .bar {
+            background: #0a0a12;
+            border-radius: 8px;
+            padding: 10px 12px;
+            border: 1px solid #1c1c2a;
+        }
+
+        .bar-head {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--dim);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .track {
+            height: 6px;
+            background: #2a2a3d;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .fill {
+            height: 100%;
+            width: 50%;
+            background: var(--acc);
+            transition: width 0.4s ease, background-color 0.4s ease;
+        }
+
+        .meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 13px;
+            color: var(--dim);
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #252535;
+            font-weight: 600;
+        }
+
+        .lvl-badge {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: #1d1d2d;
+            color: var(--text);
+        }
+
+        .block {
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--acc);
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .sit {
+            font-size: 17px;
+            line-height: 1.5;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        .sit-hint {
+            color: var(--dim);
+            font-size: 13px;
+            font-style: italic;
+            margin-top: 8px;
+            font-weight: 400;
+        }
+
+        .img-container {
+            width: 100%;
+            height: 185px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            background: #0a0a12;
+            border: 1px solid #252535;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .img-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.9;
+        }
+
+        label {
+            display: block;
+            background: #0d0d17;
+            border: 1px solid #2a2a3d;
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            line-height: 1.4;
+            transition: all 0.2s;
+        }
+
+        label:hover {
+            border-color: var(--acc);
+            background: #121220;
+        }
+
+        label input {
+            margin-right: 12px;
+            accent-color: var(--acc);
+            transform: scale(1.2);
+        }
+
+        label.sel {
+            border-color: var(--acc);
+            background: #1a1522;
+            box-shadow: 0 0 10px rgba(233, 69, 96, 0.2);
+        }
+
+        .err-msg {
+            color: var(--bad);
+            font-size: 13px;
+            font-weight: 600;
+            margin: 6px 0 2px;
+            min-height: 18px;
+        }
+
+        button {
+            background: var(--acc);
+            color: #fff;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: transform 0.1s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .hide {
+            display: none;
+        }
+
+        .res-score {
+            font-size: 48px;
+            font-weight: 800;
+            text-align: center;
+            color: var(--acc);
+            margin: 10px 0 4px;
+            text-shadow: 0 0 20px rgba(233, 69, 96, 0.5);
+        }
+
+        .res-title {
+            text-align: center;
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .res-desc {
+            text-align: center;
+            font-size: 14px;
+            color: var(--dim);
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .axis {
+            margin-bottom: 12px;
+            font-size: 12px;
+        }
+
+        .axis .row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .rev {
+            background: #0d0d17;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 12px;
+            border-left: 3px solid var(--dim);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .rev.bad {
+            border-left-color: var(--bad);
+        }
+
+        .rev.good {
+            border-left-color: var(--ok);
+        }
+
+        .rev .q {
+            color: var(--dim);
+            font-size: 11px;
+            margin-bottom: 6px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .rev .why {
+            color: #c0c0d0;
+            margin-top: 6px;
+            font-style: italic;
+        }
+
+        .gameover {
+            color: var(--bad);
+            font-size: 22px;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <div class="card">
+            <div id="start">
+                <h1>🏛 Экзамен на политика</h1>
+                <div class="sub">3 уровня сложности · 4 компетенции · Точки невозврата</div>
+                <p style="font-size:14px;line-height:1.6;color:#d0d0e0;margin-bottom:10px;">Вы — глава государства в
+                    разгар системного кризиса. Экзаменационная комиссия не ставит оценки по ходу дела — она просто
+                    записывает последствия каждого вашего шага. <b>Если любая из 4 шкал упадёт ниже порога краха —
+                        страна рухнет или вас отстранят от власти.</b></p>
+                <div class="mode-list" id="modeList">
+                    <div class="mode-card sel" data-mode="easy">
+                        <div class="mode-top"><span class="mode-name">1. Лёгкий · Базовый курс</span><span
+                                class="mode-tag tag-easy">Стандарт</span></div>
+                        <div class="mode-desc">Классические дилеммы управления: тарифы, кадры, законы, военная логистика
+                            и рейтинги.</div>
+                        <div class="mode-stats">23 вопроса · Старт 50% · Бюджет 100 млрд · Крах &lt; 15%</div>
+                    </div>
+                    <div class="mode-card" data-mode="medium">
+                        <div class="mode-top"><span class="mode-name">2. Средний · Кризис-менеджмент</span><span
+                                class="mode-tag tag-med">Усложнённый</span></div>
+                        <div class="mode-desc">Жёсткие компромиссы без идеальных решений: блэкауты, коалиционный шантаж,
+                            дефицит пенсий и блокада экспорта.</div>
+                        <div class="mode-stats">18 вопросов · Старт 45% · Бюджет 85 млрд · Крах &lt; 18%</div>
+                    </div>
+                    <div class="mode-card" data-mode="hard">
+                        <div class="mode-top"><span class="mode-name">3. Сложный · Для профессионалов</span><span
+                                class="mode-tag tag-hard">Хардкор</span></div>
+                        <div class="mode-desc">4 неочевидных варианта ответа, системные ловушки и высокая цена ошибок:
+                            дефолт, АЭС под обстрелом, бунт элит и конституционный клинч.</div>
+                        <div class="mode-stats">18 вопросов · Старт 42% · Бюджет 70 млрд · Крах &lt; 20%</div>
+                    </div>
+                </div>
+                <button id="btnStart">Начать экзамен</button>
+            </div>
+
+            <div id="game" class="hide">
+                <div class="bars" id="bars"></div>
+                <div class="meta">
+                    <span><span class="lvl-badge" id="lvlBadge">Лёгкий</span> <span id="prog">Вопрос 1 /
+                            23</span></span>
+                    <span id="res">💰 <b id="budget">100</b> млрд</span>
+                </div>
+                <div class="block" id="blockName"></div>
+                <div id="imgBox" class="img-container hide"><img id="qImage" src="" alt=""></div>
+                <div class="sit" id="sit"></div>
+                <div id="opts"></div>
+                <div class="err-msg" id="errMsg"></div>
+                <button id="btnSubmit">Ответить</button>
+            </div>
+
+            <div id="end" class="hide">
+                <div class="res-score" id="finalScore">0</div>
+                <div class="res-title" id="finalTitle"></div>
+                <div class="res-desc" id="finalDesc"></div>
+                <div id="axes"></div>
+                <h3
+                    style="font-size:14px;margin:24px 0 12px; color:var(--dim); text-transform:uppercase; letter-spacing:1px;">
+                    Разбор ваших решений:</h3>
+                <div id="review"></div>
+                <button id="btnRestart">Выбрать уровень и пройти заново</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Подключаем картинки и отдельные файлы уровней -->
+    <script src="data/img.js"></script>
+    <script src="data/L0.js"></script>
+    <script src="data/L1.js"></script>
+    <script src="data/L2.js"></script>
+
+    <script>
+        const LEVELS = {
+            easy: L0,
+            medium: L1,
+            hard: L2
+        };
+
+        const S = { eco: 50, sec: 50, trust: 50, law: 50 };
+        let budget = 100, idx = 0, currentMode = 'easy';
+        const log = [];
+        const AX = [
+            { k: 'eco', n: 'Экономика', c: '#3ddc84' },
+            { k: 'sec', n: 'Безопасность', c: '#4d9dff' },
+            { k: 'trust', n: 'Доверие', c: '#e94560' },
+            { k: 'law', n: 'Право', c: '#ffb347' }
+        ];
+
+        function clamp(v) { return Math.max(0, Math.min(100, v)); }
+        function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
+
+        document.querySelectorAll('.mode-card').forEach(function (card) {
+            card.addEventListener('click', function () {
+                document.querySelectorAll('.mode-card').forEach(function (c) { c.classList.remove('sel'); });
+                card.classList.add('sel');
+                currentMode = card.getAttribute('data-mode');
+            });
+        });
+
+        function getCfg() { return LEVELS[currentMode]; }
+
+        function renderBars() {
+            const cfg = getCfg();
+            const c = document.getElementById('bars'); c.textContent = '';
+            for (let i = 0; i < AX.length; i++) {
+                const a = AX[i], bar = el('div', 'bar'), head = el('div', 'bar-head');
+                head.appendChild(el('span', '', a.n)); head.appendChild(el('span', '', S[a.k] + '%'));
+                const track = el('div', 'track'), fill = el('div', 'fill');
+                fill.style.width = S[a.k] + '%';
+                fill.style.background = S[a.k] < cfg.failLimit + 10 ? 'var(--bad)' : (S[a.k] > 75 ? 'var(--ok)' : a.c);
+                track.appendChild(fill); bar.appendChild(head); bar.appendChild(track); c.appendChild(bar);
+            }
+            document.getElementById('budget').textContent = budget;
+        }
+
+        function renderQ() {
+            renderBars();
+            const cfg = getCfg(), Q = cfg.questions, q = Q[idx];
+            document.getElementById('lvlBadge').textContent = cfg.label;
+            document.getElementById('prog').textContent = 'Вопрос ' + (idx + 1) + ' / ' + Q.length;
+            document.getElementById('blockName').textContent = q.blk;
+            document.getElementById('errMsg').textContent = '';
+
+            const imgBox = document.getElementById('imgBox');
+            const imgEl = document.getElementById('qImage');
+            if (q.url || q.img) {
+                imgEl.referrerPolicy = 'no-referrer';
+                imgEl.alt = q.blk;
+                imgEl.onerror = function () {
+                    if (this.dataset.fb) return;
+                    this.dataset.fb = '1';
+                    this.src = q.img || IMG.law;
+                };
+                delete imgEl.dataset.fb;
+                imgEl.src = q.url || q.img;
+                imgBox.classList.remove('hide');
+            } else {
+                imgBox.classList.add('hide');
+            }
+
+            const sit = document.getElementById('sit'); sit.textContent = '';
+            sit.appendChild(el('div', '', q.s)); sit.appendChild(el('div', 'sit-hint', q.i));
+            const opts = document.getElementById('opts'); opts.textContent = '';
+            for (let i = 0; i < q.o.length; i++) {
+                const opt = q.o[i], lbl = el('label'), inp = el('input');
+                inp.type = 'radio'; inp.name = 'ans'; inp.value = i;
+                lbl.appendChild(inp); lbl.appendChild(document.createTextNode(opt.t));
+                lbl.addEventListener('click', function () {
+                    const all = opts.querySelectorAll('label');
+                    for (let j = 0; j < all.length; j++) all[j].classList.remove('sel');
+                    lbl.classList.add('sel'); inp.checked = true;
+                    document.getElementById('errMsg').textContent = '';
+                });
+                opts.appendChild(lbl);
+            }
+        }
+
+        function checkGameOver() {
+            const lim = getCfg().failLimit;
+            if (S.trust < lim) return 'Вас свергли. Доверие народа упало ниже критической отметки (' + lim + '%).';
+            if (S.sec < lim) return 'Страна рухнула. Безопасность упала ниже критической отметки (' + lim + '%).';
+            if (S.law < lim) return 'Государство скатилось в произвол. Право упало ниже критической отметки (' + lim + '%).';
+            if (S.eco < lim) return 'Экономика рухнула. Голод, дефолт и гиперинфляция (ниже ' + lim + '%).';
+            return null;
+        }
+
+        function finish(gameOverReason = null) {
+            const cfg = getCfg();
+            document.getElementById('game').classList.add('hide');
+            document.getElementById('end').classList.remove('hide');
+
+            if (gameOverReason) {
+                document.getElementById('finalScore').textContent = '0 / 100';
+                document.getElementById('finalTitle').innerHTML = '<span class="gameover">GAME OVER · ' + cfg.label.toUpperCase() + '</span>';
+                document.getElementById('finalDesc').textContent = gameOverReason;
+            } else {
+                const avg = Math.round((S.eco + S.sec + S.trust + S.law) / 4);
+                const bonus = currentMode === 'hard' ? 10 : (currentMode === 'medium' ? 5 : 0);
+                const budgetMod = budget > 0 ? Math.min(15, Math.round(budget / 10)) : -15;
+                const score = clamp(avg + budgetMod + bonus);
+                document.getElementById('finalScore').textContent = score + ' / 100';
+
+                let title = 'Политическая катастрофа', desc = 'Бюджет пуст, институты расшатаны, доверие на пределе. Экзамен провален.';
+                if (score >= 78) { title = 'Государственный деятель (' + cfg.label + ')'; desc = 'Вы удержали баланс между институтами, экономикой и безопасностью. Экзаменатор молча закрыл блокнот и пожал вам руку.'; }
+                else if (score >= 58) { title = 'Кризис-менеджер (' + cfg.label + ')'; desc = 'Страна устояла, но заплатила высокую цену. Вас будут уважать историки и жёстко критиковать современники.'; }
+                else if (score >= 38) { title = 'Популист на ручном управлении'; desc = 'Вы тушили пожары бензином, но красиво выступали перед камерами. Следующему правителю придётся разгребать последствия.'; }
+
+                document.getElementById('finalTitle').textContent = title;
+                document.getElementById('finalDesc').textContent = desc + ' (Остаток бюджета: ' + budget + ' млрд)';
+            }
+
+            const axes = document.getElementById('axes'); axes.textContent = '';
+            for (let i = 0; i < AX.length; i++) {
+                const a = AX[i], axis = el('div', 'axis'), row = el('div', 'row');
+                row.appendChild(el('span', '', a.n)); row.appendChild(el('b', '', S[a.k] + '%'));
+                const track = el('div', 'track'), fill = el('div', 'fill');
+                fill.style.width = S[a.k] + '%';
+                fill.style.background = S[a.k] < cfg.failLimit + 10 ? 'var(--bad)' : (S[a.k] > 75 ? 'var(--ok)' : a.c);
+                track.appendChild(fill); axis.appendChild(row); axis.appendChild(track); axes.appendChild(axis);
+            }
+
+            const rev = document.getElementById('review'); rev.textContent = '';
+            for (let i = 0; i < log.length; i++) {
+                const item = log[i], box = el('div', 'rev ' + (item.good ? 'good' : 'bad'));
+                box.appendChild(el('div', 'q', (i + 1) + '. ' + item.q));
+                const cl = el('div'); cl.appendChild(el('b', '', 'Ваш выбор: ')); cl.appendChild(document.createTextNode(item.t));
+                box.appendChild(cl); box.appendChild(el('div', 'why', item.why)); rev.appendChild(box);
+            }
+        }
+
+        document.getElementById('btnStart').addEventListener('click', function () {
+            const cfg = getCfg();
+            S.eco = cfg.startStat; S.sec = cfg.startStat; S.trust = cfg.startStat; S.law = cfg.startStat;
+            budget = cfg.startBudget;
+            idx = 0;
+            log.length = 0;
+            document.getElementById('start').classList.add('hide');
+            document.getElementById('end').classList.add('hide');
+            document.getElementById('game').classList.remove('hide');
+            renderQ();
+        });
+
+        document.getElementById('btnSubmit').addEventListener('click', function () {
+            const checked = document.querySelector('input[name="ans"]:checked');
+            if (!checked) {
+                document.getElementById('errMsg').textContent = 'Выберите один из вариантов ответа.';
+                return;
+            }
+            const Q = getCfg().questions, q = Q[idx], choice = q.o[parseInt(checked.value, 10)];
+            for (let k in choice.e) S[k] = clamp(S[k] + choice.e[k]);
+            budget += (choice.b || 0);
+            log.push({ q: q.s, t: choice.t, why: choice.why, good: !!choice.good });
+            idx++;
+
+            const over = checkGameOver();
+            if (over) { finish(over); return; }
+
+            if (idx < Q.length) renderQ(); else finish();
+        });
+
+        document.getElementById('btnRestart').addEventListener('click', function () {
+            document.getElementById('end').classList.add('hide');
+            document.getElementById('game').classList.add('hide');
+            document.getElementById('start').classList.remove('hide');
+        });
+    </script>
+</body>
+
+</html>
